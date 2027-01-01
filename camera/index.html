@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Camera playground</title>
-<meta name="claude:search" content="An interactive camera simulator for learning manual exposure. Turn the shutter speed, aperture, ISO and zoom on a black bridge-camera body and the rear screen shows the photo you would get: brightness, motion blur of a flying paper plane, light trails at night, background blur and grain. A second view cuts the camera open and animates light passing through the lens, the aperture, the shutter and onto the sensor.">
+<meta name="claude:search" content="An interactive camera simulator for learning manual exposure. Turn the shutter speed, aperture, ISO and zoom on a black bridge-camera body and the rear screen shows the photo you would get: brightness, motion blur of a flying paper plane, light trails at night, background blur and grain. A second view cuts the camera open and animates light passing through the lens, the aperture, the shutter and onto the sensor. A live view applies the settings to the phone's own camera and adds frames up for real long exposures and light trails.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Archivo+Narrow:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -136,11 +136,13 @@ footer a{color:inherit}
                 <div class="row b"><span id="o-tri"></span><div class="meter"><span>−</span><i><b id="o-m"></b></i><span>+</span></div></div>
               </div>
               <div class="flash" id="flash"></div>
+              <video id="vid" playsinline muted autoplay style="position:absolute;width:2px;height:2px;opacity:0;pointer-events:none"></video>
             </div>
           </div>
           <div class="viewtabs" role="group" aria-label="View">
             <button id="v-screen" type="button" data-t="vScreen">Screen: the photo</button>
             <button id="v-inside" type="button" data-t="vInside">Inside: where the light goes</button>
+            <button id="v-live" type="button" data-t="vLive">Live: my phone's camera</button>
           </div>
           <p class="cap" id="cap"></p>
         </div>
@@ -212,6 +214,7 @@ cap0:"Light from the scene goes through the lens, through the hole in the blades
 capOpen:"Shutter open for {t}{speed}. Each bucket on the sensor fills with light.",slow:", shown slowed down",fast:", shown sped up",
 capAmp:"ISO ×{g} turns up the signal. {res}",capOver:"Buckets overflow: those parts turn pure white.",capUnder:"Buckets barely filled: the photo is dark.",capOk:"A good fill: the photo is well exposed.",
 lens:"lens",blades:"aperture",curtain:"shutter",sensor:"sensor",amp:"ISO amplifier",photoL:"photo",
+vLive:"Live: my phone's camera",capLive:"Your phone's camera with these settings. Pick the light that matches where you are. Press the shutter button to take a real exposure; tap the screen afterwards to go back.",capExp:"Shutter open… {s} s left. Keep the phone still.",capDone:"Done! Light from every frame was added up. Tap the screen or press the shutter button to go back to live.",camErr:"The camera didn't start. Allow camera access for this page, and open it over https.",noCam:"This browser can't use the camera.",tLong:"The shutter is longer than one frame: moving things smear and lights draw trails. Hold the phone still or lean it on something.",tZoom:"The phone can't zoom this far, so the picture gets blocky. The real camera can.",liveNote:"Live view can't fake a blurry background: that needs the real lens.",
 tradeH:["More light","less light"],tr1:"Shutter",tr1a:"longer: moving things smear",tr1b:"shorter: freezes motion",tr2:"Aperture",tr2a:"small F: blurry background",tr2b:"big F: everything sharper",tr3:"ISO",tr3a:"high: grainy",tr3b:"low: clean"},
 cs:{title:"Hrátky s foťákem",intro:"Otáčej kolečky, zmáčkni spoušť a uvidíš, jak by vypadala fotka letícího papírového letadla.",vScreen:"Displej: fotka",vInside:"Uvnitř: kudy jde světlo",shutter:"Čas",aperture:"Clona",zoom:"Zoom",light:"Světlo",day:"Slunečný den",dusk:"Soumrak",night:"Noc, lampička na letadle",bgl:"Pozadí a foťák",photo:"Moje fotka",garden:"Kreslená zahrada",tripod:"Stativ",auto:"Srovnat jas",shotsH:"Tvoje fotky",noShots:"Zmáčkni kulatou spoušť nahoře na foťáku. Poslední fotky se objeví tady i s nastavením, ať je můžeš porovnat.",learnH:"Tři kolečka, jeden kbelík světla","h-t":"Čas: jak dlouho","p-t":"Před snímačem se na chvilku otevře závěrka. Čím déle, tím víc světla, ale co se mezitím pohne, rozmaže se. Letící letadlo potřebuje asi 1/1000 s, aby bylo ostré. V noci dlouhý čas nakreslí lampičku jako čáru.","h-f":"Clona: jak široko","p-f":"Díra z lamel uvnitř objektivu. Malé číslo F je velká díra: víc světla a rozmazanější pozadí. Zoom díru zmenšuje, takže tenhle foťák má F2,8 na širokém úhlu a F6,5 na plném zoomu.","h-iso":"ISO: jak nahlas","p-iso":"ISO nechytí víc světla. Jen zesílí to, co snímač zachytil. Fotka zesvětlá, ale přibude zrnění. Vysoké ISO navíc zkracuje nejdelší čas, který foťák dovolí.",foot:"Rozsahy odpovídají ultrazoomu 24–2000 mm: čas 1/4000 až 15 s (nad ISO 100 kratší limit), clona F2,8–8, ISO 100–6400. Nejdelší časy při ISO 800 a 1600 a to, jak se clona zužuje se zoomem, jsou přibližné. Fotky jsou simulované.",
 dark:"Moc tmavé. Přidej světlo: delší čas, menší číslo F, nebo vyšší ISO.",bright:"Moc světlé, bílá místa se vypálí. Dej kratší čas, větší číslo F, nebo nižší ISO.",okExp:"Jas sedí.",smear:"Letadlo je rozmazané: během otevřené závěrky uletí {px} pixelů. Zkus 1/1000 s nebo kratší.",sharp:"Letadlo je ostré: čas je dost krátký, aby ho zmrazil.",trail:"Světelná stopa! Lampička nakreslí dráhu letadla, protože závěrka je otevřená celou dobu letu.",shake:"Celá fotka se třese: ruce se pohnou o {px} pixelů. Použij stativ, oddal zoom, nebo zkrať čas.",bokeh:"Rozmazané pozadí: zoom a otevřená clona letadlo krásně oddělí.",grain:"ISO {iso} dělá fotku zrnitou.",limT:"Při ISO {iso} foťák dovolí nejvýš {t}.",limF:"Při tomhle zoomu je nejotevřenější clona F{f}.",noPlane:"Letadlo přistálo dřív, než se závěrka zavřela, zbyl jen slabý duch.",
@@ -220,6 +223,7 @@ cap0:"Světlo ze scény projde objektivem a dírou v lamelách, počká u zavře
 capOpen:"Závěrka otevřená na {t}{speed}. Každý kbelíček na snímači se plní světlem.",slow:", zpomaleně",fast:", zrychleně",
 capAmp:"ISO ×{g} zesílí signál. {res}",capOver:"Kbelíčky přetékají: tahle místa budou čistě bílá.",capUnder:"Kbelíčky skoro prázdné: fotka bude tmavá.",capOk:"Tak akorát: fotka bude dobře osvětlená.",
 lens:"objektiv",blades:"clona",curtain:"závěrka",sensor:"snímač",amp:"ISO zesilovač",photoL:"fotka",
+vLive:"Živě: kamera mobilu",capLive:"Kamera tvého mobilu s tímhle nastavením. Vyber světlo, které odpovídá tomu, kde jsi. Spouští uděláš skutečnou expozici; pak klepni na displej a jsi zpátky.",capExp:"Závěrka otevřená… ještě {s} s. Drž mobil v klidu.",capDone:"Hotovo! Světlo ze všech snímků se sečetlo. Klepni na displej nebo zmáčkni spoušť a jsi zpátky v živém náhledu.",camErr:"Kamera se nespustila. Povol stránce přístup ke kameře a otevři ji přes https.",noCam:"Tenhle prohlížeč kameru neumí.",tLong:"Čas je delší než jeden snímek: co se hýbe, se rozmaže, a světla kreslí stopy. Drž mobil v klidu nebo ho o něco opři.",tZoom:"Mobil takhle přiblížit neumí, obraz je kostičkovaný. Opravdový foťák to zvládne.",liveNote:"Rozmazané pozadí živě nasimulovat neumím: na to je potřeba opravdový objektiv.",
 tradeH:["Víc světla","míň světla"],tr1:"Čas",tr1a:"delší: pohyb se rozmaže",tr1b:"kratší: zmrazí pohyb",tr2:"Clona",tr2a:"malé F: rozmazané pozadí",tr2b:"velké F: víc je ostré",tr3:"ISO",tr3a:"vysoké: zrní",tr3b:"nízké: čisté"}};
 
 const SH=[1/4000,1/2000,1/1000,1/500,1/250,1/125,1/60,1/30,1/15,1/8,1/4,1/2,1,2,4,8,15];
@@ -328,15 +332,18 @@ function render(){
           const q=((xx-X)**2+(yy-Y)**2)/(2*sg*sg),v=lw*Math.exp(-q)/(6.28*sg*sg),o=yy*W+xx;M[0][o]+=v;M[1][o]+=v*.93;M[2][o]+=v*.7}}}
   }
   // exposure
-  const gain=t*(e.iso/100)/(e.n*e.n)*Math.pow(2,sc.ev);
-  let avg=0;for(let i=0;i<N;i+=7)avg+=.2*M[0][i]+.7*M[1][i]+.1*M[2][i];avg/=N/7;
-  const evd=Math.log2(Math.max(1e-6,gain*avg/.18));
-  const g2=Math.sqrt(e.iso/100),od=out.data;
-  for(let i=0;i<N;i++){const nz=(R()+R()+R()-1.5)*1.4,cn=g2*(.004+.03*Math.sqrt(Math.max(0,M[1][i]*gain)))*.9;
-    for(let ch=0;ch<3;ch++){let v=M[ch][i]*gain+cn*(nz+(R()-.5)*.6);v=v<0?0:v>1?1:v;od[i*4+ch]=toS[(v*4096)|0]}od[i*4+3]=255}
-  lx.putImageData(out,0,0);
+  const evd=develop(M,t*(e.iso/100)/(e.n*e.n)*Math.pow(2,sc.ev),e.iso,R);
   last={e,evd,planePx:t<=2*FLY?V*s*t:planePx,A,blur,inFlight,t};
   osd();tips();
+}
+// turn collected light into the picture on the screen: exposure, grain, clipping
+function develop(A,gain,iso,R){
+  let avg=0;for(let i=0;i<N;i+=7)avg+=.2*A[0][i]+.7*A[1][i]+.1*A[2][i];avg/=N/7;
+  const g2=Math.sqrt(iso/100),od=out.data;
+  for(let i=0;i<N;i++){const nz=(R()+R()+R()-1.5)*1.4,cn=g2*(.004+.03*Math.sqrt(Math.max(0,A[1][i]*gain)))*.9;
+    for(let ch=0;ch<3;ch++){let v=A[ch][i]*gain+cn*(nz+(R()-.5)*.6);v=v<0?0:v>1?1:v;od[i*4+ch]=toS[(v*4096)|0]}od[i*4+3]=255}
+  lx.putImageData(out,0,0);
+  return Math.log2(Math.max(1e-6,gain*avg/.18));
 }
 function osd(){const{e,evd}=last;
   $('o-t').textContent=tl(e.t);$('o-f').textContent='F'+fl(e.n);$('o-iso').textContent='ISO '+e.iso;$('o-z').textContent=Math.round(e.f)+' mm';
@@ -345,7 +352,7 @@ function osd(){const{e,evd}=last;
   $('v-t').textContent=tl(e.t);$('v-f').textContent='F'+fl(e.n);$('v-iso').textContent=e.iso;$('v-z').textContent=Math.round(e.f)+' mm';
   $('v-t').className=e.limT?'lim':'';$('v-f').className=e.limF?'lim':'';
 }
-function tips(){const{e,evd,planePx,A,blur,inFlight,t}=last,sc=SCN[st.scene],o=[];
+function tips(){if(st.view==='live')return;const{e,evd,planePx,A,blur,inFlight,t}=last,sc=SCN[st.scene],o=[];
   if(evd<-1.3)o.push(['bad',L('dark')]);else if(evd>1.3)o.push(['bad',L('bright')]);else o.push(['good',L('okExp')]);
   if(sc.lamp&&planePx>40&&st.scene==='night')o.push(['good',L('trail')]);
   else if(planePx>6)o.push(['bad',fmt(L('smear'),{px:Math.round(planePx)})]);else o.push(['good',L('sharp')]);
@@ -357,7 +364,7 @@ function tips(){const{e,evd,planePx,A,blur,inFlight,t}=last,sc=SCN[st.scene],o=[
   if(e.limF)o.push(['',fmt(L('limF'),{f:fl(e.fmin)})]);
   const box=$('tips');box.textContent='';for(const[c,x]of o){const p=document.createElement('p');p.className=c;p.textContent=x;box.appendChild(p)}
 }
-let q=0;const schedule=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;render();if(st.view==='inside')drawInside(0)})};
+let q=0;const schedule=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;if(st.view!=='live')render();if(st.view==='inside')drawInside(0)})};
 
 // inside view
 const svg=$('inside'),NS='http://www.w3.org/2000/svg';
@@ -416,10 +423,61 @@ function playInside(){
   anim=requestAnimationFrame(step);
 }
 
+// live view: the phone's own camera with these settings applied
+const vid=$('vid'),E=[new Float32Array(N),new Float32Array(N),new Float32Array(N)],S=[new Float32Array(N),new Float32Array(N),new Float32Array(N)];
+// near-white pixels are lamps and sky the phone had to clip: treat them as much brighter, so trails burn in like on a real sensor
+const toLinB=new Float32Array(256);for(let i=0;i<256;i++)toLinB[i]=toLin[i]*(i>=225?1+((i-225)/30)**2*40:1);
+let stream=null,liveRaf=0,lastT=0,first=true,freeze=false,cap=null;
+const liveGain=e=>e.t*(e.iso/100)/(e.n*e.n)*Math.pow(2,SCN[st.scene].ev);
+const crop=e=>e.f/26; // the phone's main camera is about 26 mm
+async function liveOn(){
+  if(!navigator.mediaDevices?.getUserMedia){$('cap').textContent=L('noCam');return}
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:960}}});
+    if(st.view!=='live'){liveOff();return}
+    vid.srcObject=stream;await vid.play();first=true;lastT=0;freeze=false;cap=null;
+    $('cap').textContent=L('capLive');liveRaf=requestAnimationFrame(liveLoop);
+  }catch(err){$('cap').textContent=L('camErr')+' ('+(err&&err.name||'error')+')'}
+}
+function liveOff(){cancelAnimationFrame(liveRaf);liveRaf=0;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;vid.srcObject=null;cap=null;freeze=false}
+function grab(e){const vw=vid.videoWidth,vh=vid.videoHeight;if(!vw)return null;
+  const k=Math.max(W/vw,H/vh)*Math.min(8,Math.max(1,crop(e))),sw=W/k,sh=H/k;
+  bx.drawImage(vid,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,W,H);return bx.getImageData(0,0,W,H).data}
+function liveLoop(now){
+  liveRaf=requestAnimationFrame(liveLoop);if(freeze)return;
+  const e=eff(),d=grab(e);if(!d)return;
+  const dt=lastT?Math.min(.25,(now-lastT)/1000):1/30;lastT=now;
+  if(cap){// a real exposure: add up every frame while the shutter is open
+    for(let i=0;i<N;i++){const j=i*4;S[0][i]+=toLinB[d[j]];S[1][i]+=toLinB[d[j+1]];S[2][i]+=toLinB[d[j+2]]}cap.n++;
+    const evd=develop(S,liveGain(e)/cap.n,e.iso,Math.random),left=cap.end-now;
+    last={e,evd,live:true};osd();
+    if(left>0){$('cap').textContent=fmt(L('capExp'),{s:fl(left/1000)});return}
+    freeze=true;cap=null;addShot(e);$('cap').textContent=L('capDone');liveTips();return}
+  // preview: a running average as long as the shutter, so movement smears like it will in the photo
+  const a=first?1:1-Math.exp(-dt/Math.max(e.t,1e-4));first=false;
+  for(let i=0;i<N;i++){const j=i*4;E[0][i]+=a*(toLinB[d[j]]-E[0][i]);E[1][i]+=a*(toLinB[d[j+1]]-E[1][i]);E[2][i]+=a*(toLinB[d[j+2]]-E[2][i])}
+  last={e,evd:develop(E,liveGain(e),e.iso,Math.random),live:true};osd();
+  if((liveLoop.k=(liveLoop.k|0)+1)%15===0)liveTips();
+}
+function liveTips(){const{e,evd}=last,o=[];
+  if(evd<-1.3)o.push(['bad',L('dark')]);else if(evd>1.3)o.push(['bad',L('bright')]);else o.push(['good',L('okExp')]);
+  if(e.t>=1/15)o.push(['',L('tLong')]);
+  if(crop(e)>8)o.push(['',L('tZoom')]);
+  if(e.iso>=1600)o.push(['',fmt(L('grain'),{iso:e.iso})]);
+  if(e.limT)o.push(['',fmt(L('limT'),{iso:e.iso,t:tl(MAXT[e.iso])})]);
+  o.push(['',L('liveNote')]);
+  const box=$('tips');box.textContent='';for(const[c,x]of o){const p=document.createElement('p');p.className=c;p.textContent=x;box.appendChild(p)}
+}
+function addShot(e){shots.unshift({src:lcd.toDataURL('image/jpeg',.75),label:`${tl(e.t)} · F${fl(e.n)} · ISO ${e.iso} · ${Math.round(e.f)} mm`});shots=shots.slice(0,6);shotsDraw()}
+$('lcdbox').addEventListener('click',()=>{if(st.view==='live'&&freeze){freeze=false;first=true;$('cap').textContent=L('capLive')}});
+
 // UI
-function setView(v){st.view=v;$('v-screen').setAttribute('aria-pressed',v==='screen');$('v-inside').setAttribute('aria-pressed',v==='inside');
-  lcd.hidden=v!=='screen';$('osd').hidden=v!=='screen';svg.hidden=v!=='inside';
-  if(v==='inside'){drawInside(0);$('cap').textContent=L('cap0')}else $('cap').textContent='';snap()}
+function setView(v){const was=st.view;st.view=v;for(const k of['screen','inside','live'])$('v-'+k).setAttribute('aria-pressed',v===k);
+  lcd.hidden=v==='inside';$('osd').hidden=v==='inside';svg.hidden=v!=='inside';
+  if(was==='live'&&v!=='live')liveOff();
+  if(v==='inside'){drawInside(0);$('cap').textContent=L('cap0')}else $('cap').textContent='';
+  if(v==='live'){if(!stream)liveOn()}else if(was==='live')render();
+  snap()}
 function apply(){document.documentElement.lang=st.lang;
   document.querySelectorAll('[data-t]').forEach(n=>n.textContent=L(n.dataset.t));
   $('l-cs').setAttribute('aria-pressed',st.lang==='cs');$('l-en').setAttribute('aria-pressed',st.lang==='en');
@@ -441,16 +499,19 @@ $('l-en').onclick=()=>{st.lang='en';apply();snap();schedule();if(st.view==='insi
 $('tripod').onclick=()=>{st.tripod=!st.tripod;apply();snap();schedule()};
 $('garden').onclick=()=>{st.bg='garden';apply();snap();schedule()};
 $('photo').onchange=ev=>{const f=ev.target.files?.[0];if(!f)return;const im=new Image();im.onload=()=>{photo=im;st.bg='photo';apply();schedule()};im.src=URL.createObjectURL(f)};
-$('v-screen').onclick=()=>setView('screen');$('v-inside').onclick=()=>setView('inside');
+$('v-screen').onclick=()=>setView('screen');$('v-live').onclick=()=>setView('live');$('v-inside').onclick=()=>setView('inside');
 $('auto').onclick=()=>{// choose the shutter closest to a correct exposure, then ISO if needed
   const e=eff();let best=st.ti,bd=1e9;for(let i=0;i<SH.length;i++){const t=Math.min(SH[i],MAXT[e.iso]);const d=Math.abs(last.evd+Math.log2(t/last.e.t));if(d<bd-1e-9){bd=d;best=i}}
   st.ti=best;apply();snap();schedule()};
-$('shoot').onclick=()=>{st.seed++;render();const f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');
+$('shoot').onclick=()=>{if(st.view==='live'){if(!stream)return;if(freeze){freeze=false;first=true;$('cap').textContent=L('capLive');return}
+    if(cap)return;for(const c of S)c.fill(0);const f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');
+    cap={end:performance.now()+eff().t*1000,n:0};return}
+  st.seed++;render();const f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');
   const e=last.e;shots.unshift({src:lcd.toDataURL('image/jpeg',.75),label:`${tl(e.t)} · F${fl(e.n)} · ISO ${e.iso} · ${Math.round(e.f)} mm`});shots=shots.slice(0,6);shotsDraw();
   if(st.view==='inside')playInside();snap()};
 function shotsDraw(){const b=$('shots');if(!shots.length){b.innerHTML=`<p class="empty">${L('noShots')}</p>`;return}
   b.textContent='';for(const s of shots){const f=document.createElement('figure'),i=new Image(),c=document.createElement('figcaption');i.src=s.src;i.alt=s.label;c.textContent=s.label;f.append(i,c);b.appendChild(f)}}
-function start(d){if(d&&typeof d==='object'&&d.scene)st={...st,...d,bg:'garden'};apply();setView(st.view);render()}
+function start(d){if(d&&typeof d==='object'&&d.scene)st={...st,...d,bg:'garden'};if(st.view==='live')st.view='screen';apply();setView(st.view);render()}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>

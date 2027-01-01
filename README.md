@@ -5,7 +5,7 @@ https://mojzis.github.io/ls/.
 
 | Page | What it is |
 | --- | --- |
-| [camera](https://mojzis.github.io/ls/camera/) | Camera playground: turn shutter, aperture, ISO and zoom on a simulated ultrazoom and see the photo of a flying paper plane, plus a cut-away of where the light goes. Czech and English. |
+| [camera](https://mojzis.github.io/ls/camera/) | Camera playground: turn shutter, aperture, ISO and zoom on a simulated ultrazoom and see the photo of a flying paper plane, plus a cut-away of where the light goes and a live view through the phone's camera with real long exposures. Czech and English. |
 
 ## Adding a page
 
