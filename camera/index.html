@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Camera playground</title>
+<meta name="claude:search" content="An interactive camera simulator for learning manual exposure. Turn the shutter speed, aperture, ISO and zoom on a black bridge-camera body and the rear screen shows the photo you would get: brightness, motion blur of a flying paper plane, light trails at night, background blur and grain. A second view cuts the camera open and animates light passing through the lens, the aperture, the shutter and onto the sensor.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Archivo+Narrow:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2c23a,#25210f);--ink:light-dark(#17160f,#f3ead0);--paper:light-dark(#fffaf0,#1a1810);--body:#1c1d20;--body2:#2a2b2f;--edge:#3a3c41;--lcd:#0b0c0e;--osd:#f4f4f0;--acc:#e0301e;--ok:#8fe36b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,44px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+header.wrap{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px}
+h1{font:800 clamp(32px,5vw,50px)/1.05 Archivo,sans-serif;font-stretch:112%;margin:0}
+header p{margin:6px 0 0;max-width:60ch}
+.lang{display:flex;gap:6px}
+button,.btn{font:600 15px/1 Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:2px solid transparent;cursor:pointer}
+button:focus-visible,input:focus-visible,.btn:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.lang button{background:transparent;color:var(--ink);border-color:var(--ink)}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+
+/* camera body */
+.cam{margin-top:52px;background:linear-gradient(180deg,var(--body2),var(--body) 30%);border-radius:28px 28px 34px 34px;padding:0 clamp(12px,2vw,26px) clamp(14px,2vw,24px);box-shadow:0 18px 0 -6px rgba(0,0,0,.25),inset 0 2px 0 #45474d,inset 0 -3px 0 #0e0f11;position:relative;color:#e9e9e4}
+.top{display:flex;align-items:center;gap:14px;height:70px;position:relative}
+.hump{position:absolute;left:50%;top:-34px;transform:translateX(-50%);width:min(34%,240px);height:40px;background:linear-gradient(180deg,#34363b,var(--body2));border-radius:18px 18px 0 0;box-shadow:inset 0 2px 0 #4a4c52}
+.hump::after{content:"";position:absolute;left:50%;top:10px;transform:translateX(-50%);width:46px;height:16px;border-radius:5px;background:#0d0e10;box-shadow:inset 0 0 0 2px #3c3e43}
+.print{font:700 13px/1.2 "Archivo Narrow",sans-serif;color:#b9bab4;letter-spacing:.02em}
+.print b{color:#fff}
+.dial{width:54px;height:54px;border-radius:50%;background:repeating-conic-gradient(#2e3034 0 6deg,#44464b 6deg 12deg);display:grid;place-items:center;box-shadow:0 3px 0 #0c0d0f}
+.dial span{width:34px;height:34px;border-radius:50%;background:#232428;display:grid;place-items:center;font:700 18px "Archivo Narrow",sans-serif;color:#fff}
+.spacer{flex:1}
+.zoomring{display:flex;align-items:center;gap:6px;font:700 13px "Archivo Narrow",sans-serif;color:#b9bab4}
+.release{width:64px;height:64px;border-radius:50%;padding:0;background:radial-gradient(circle at 40% 35%,#ecece6,#a9aaa4 60%,#6e6f6b);border:6px solid #2f3135;box-shadow:0 0 0 3px #15161a,0 4px 0 #0a0a0c;color:#15161a;font-size:12px}
+.release:active{transform:translateY(2px)}
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(14px,2vw,26px);align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.bezel{background:#101114;border-radius:14px;padding:10px;box-shadow:inset 0 0 0 2px #2b2d31}
+.lcd{position:relative;aspect-ratio:4/3;background:var(--lcd);border-radius:6px;overflow:hidden}
+.lcd canvas,.lcd svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.osd{position:absolute;inset:0;pointer-events:none;font:700 clamp(13px,2.2vw,18px)/1 "Archivo Narrow",sans-serif;color:var(--osd);text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.7)}
+.osd .row{position:absolute;left:10px;right:10px;display:flex;gap:14px;align-items:center}
+.osd .t{top:10px}.osd .b{bottom:10px}
+.osd .warn{color:#ffb4a8}
+.meter{display:flex;align-items:center;gap:6px;margin-left:auto}
+.meter i{position:relative;display:block;width:clamp(90px,18vw,140px);height:12px;border-bottom:2px solid var(--osd);background:linear-gradient(90deg,var(--osd) 0 2px,transparent 2px) 0 100%/16.66% 6px repeat-x}
+.meter i::before{content:"";position:absolute;left:50%;bottom:0;width:2px;height:12px;background:var(--osd)}
+.meter i b{position:absolute;bottom:-9px;width:0;height:0;border:6px solid transparent;border-bottom-color:var(--ok);transform:translateX(-6px);transition:left .15s}
+.flash{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+.flash.go{animation:blink .18s}
+@keyframes blink{40%{opacity:1}}
+.viewtabs{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.viewtabs button,.chips button{background:#2c2e33;color:#e9e9e4;border-color:#3d3f45}
+.viewtabs button[aria-pressed=true],.chips button[aria-pressed=true]{background:#e9e9e4;color:#15161a}
+
+.panel{display:grid;gap:12px}
+.ctl{display:grid;grid-template-columns:5.6em minmax(0,1fr) 4.2em;align-items:center;gap:10px}
+.ctl label{font:600 14px/1.15 Inter,sans-serif;color:#c9cac4}
+.ctl output{font:700 18px "Archivo Narrow",sans-serif;text-align:right;color:#fff}
+.ctl output.lim{color:#ffb4a8}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:18px;border-radius:9px;background:repeating-linear-gradient(90deg,#3c3e44 0 3px,#24262a 3px 7px);box-shadow:inset 0 2px 3px #000}
+input[type=range]::-moz-range-track{height:18px;border-radius:9px;background:repeating-linear-gradient(90deg,#3c3e44 0 3px,#24262a 3px 7px)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-6px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#f4f4ef,#9c9d98);border:3px solid #15161a}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#dcdcd6;border:3px solid #15161a}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips .btn{display:inline-flex;align-items:center;background:#2c2e33;color:#e9e9e4;border-color:#3d3f45}
+.chips input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+.sub{font:600 13px/1 Inter,sans-serif;color:#9d9e98;margin:4px 0 -4px}
+.auto{background:var(--acc);color:#fff}
+
+.tips{margin-top:14px;min-height:3.2em;display:grid;gap:6px}
+.tips p{margin:0;padding:8px 12px;border-radius:10px;background:#2a2c30;color:#f0f0ea;font-size:15px}
+.tips p.good{background:#203a1c;color:#d9f7cc}
+.tips p.bad{background:#46201b;color:#ffd9d2}
+.cap{font-size:15px;color:#d6d7d1;margin:10px 2px 0;min-height:3em}
+
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:10px}
+.shots figure{margin:0}
+.shots img{width:100%;border-radius:8px;display:block;background:#000}
+.shots figcaption{font:600 13px/1.3 Inter,sans-serif;margin-top:4px}
+.empty{font-size:15px;opacity:.8;grid-column:1/-1;max-width:60ch}
+
+.learn{background:var(--paper)}
+.learn h2{font:800 clamp(26px,3.4vw,36px)/1.1 Archivo,sans-serif;font-stretch:112%;margin:0 0 14px}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:clamp(16px,3vw,36px)}
+.three h3{font:800 20px/1.2 Archivo,sans-serif;margin:8px 0 4px}
+.three p{margin:0;max-width:60ch}
+.three svg{width:64px;height:64px}
+.trade{margin-top:26px;display:grid;gap:8px}
+.trade div{display:grid;grid-template-columns:8em minmax(0,1fr);gap:10px;align-items:center}
+.trade span{font-size:15px}
+.bar{height:26px;border-radius:6px;display:flex;overflow:hidden;font:600 13px/26px Inter,sans-serif;color:#fff}
+.bar i{font-style:normal;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+footer{font-size:13px;padding-block:18px}
+footer a{color:inherit}
+@media(prefers-reduced-motion:reduce){.flash.go{animation:none}.meter i b{transition:none}#rays line{animation:none!important}}
+@keyframes flow{to{stroke-dashoffset:-40}}
+</style>
+</head>
+<body>
+<div class="band">
+  <header class="wrap">
+    <div>
+      <h1 data-t="title">Camera playground</h1>
+      <p data-t="intro">Turn the wheels, press the shutter button and see what the photo of a flying paper plane would look like.</p>
+    </div>
+    <div class="lang" role="group" aria-label="Language">
+      <button id="l-cs" type="button">Česky</button>
+      <button id="l-en" type="button">English</button>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="cam">
+      <div class="top">
+        <span class="hump" aria-hidden="true"></span>
+        <div class="dial" aria-hidden="true"><span>M</span></div>
+        <div class="print"><b>83×</b> ULTRAZOOM<br>24–2000mm 1:2.8–6.5</div>
+        <div class="spacer"></div>
+        <button class="release" id="shoot" type="button" aria-label="Shoot"></button>
+      </div>
+
+      <div class="grid">
+        <div>
+          <div class="bezel">
+            <div class="lcd" id="lcdbox">
+              <canvas id="lcd" width="400" height="300" aria-label="Camera screen"></canvas>
+              <svg id="inside" viewBox="20 100 580 435" hidden aria-label="Inside the camera"></svg>
+              <div class="osd" id="osd">
+                <div class="row t"><span>M</span><span id="o-t"></span><span id="o-f"></span><span id="o-iso"></span><span id="o-z" style="margin-left:auto"></span></div>
+                <div class="row b"><span id="o-tri"></span><div class="meter"><span>−</span><i><b id="o-m"></b></i><span>+</span></div></div>
+              </div>
+              <div class="flash" id="flash"></div>
+            </div>
+          </div>
+          <div class="viewtabs" role="group" aria-label="View">
+            <button id="v-screen" type="button" data-t="vScreen">Screen: the photo</button>
+            <button id="v-inside" type="button" data-t="vInside">Inside: where the light goes</button>
+          </div>
+          <p class="cap" id="cap"></p>
+        </div>
+
+        <div class="panel">
+          <div class="ctl"><label for="s-t" data-t="shutter">Shutter</label><input id="s-t" type="range" min="0" max="16" step="1"><output id="v-t"></output></div>
+          <div class="ctl"><label for="s-f" data-t="aperture">Aperture</label><input id="s-f" type="range" min="0" max="9" step="1"><output id="v-f"></output></div>
+          <div class="ctl"><label for="s-iso">ISO</label><input id="s-iso" type="range" min="0" max="6" step="1"><output id="v-iso"></output></div>
+          <div class="ctl"><label for="s-z" data-t="zoom">Zoom</label><input id="s-z" type="range" min="0" max="100" step="1"><output id="v-z"></output></div>
+          <p class="sub" data-t="light">Light</p>
+          <div class="chips" role="group" id="scenes">
+            <button type="button" id="sc-day" data-t="day">Sunny day</button>
+            <button type="button" id="sc-dusk" data-t="dusk">Dusk</button>
+            <button type="button" id="sc-night" data-t="night">Night, lamp on the plane</button>
+          </div>
+          <p class="sub" data-t="bgl">Background and camera</p>
+          <div class="chips">
+            <label class="btn" for="photo"><span data-t="photo">Use my photo</span><input type="file" id="photo" accept="image/*"></label>
+            <button type="button" id="garden" data-t="garden">Drawn garden</button>
+            <button type="button" id="tripod" data-t="tripod">Tripod</button>
+            <button type="button" id="auto" class="auto" data-t="auto">Fix brightness</button>
+          </div>
+          <div class="tips" id="tips" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="band">
+  <div class="wrap">
+    <h2 style="font:800 24px/1.1 Archivo,sans-serif;margin:0" data-t="shotsH">Your shots</h2>
+    <div class="shots" id="shots"><p class="empty" data-t="noShots">Press the round shutter button on top of the camera. Your last shots appear here with their settings, so you can compare them.</p></div>
+  </div>
+</div>
+
+<div class="band learn">
+  <div class="wrap">
+    <h2 data-t="learnH">Three wheels, one bucket of light</h2>
+    <div class="three">
+      <div>
+        <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="14" width="52" height="36" rx="4" fill="#1c1d20"/><rect x="6" y="14" width="52" height="18" rx="4" fill="#e0301e"/><path d="M32 50V34" stroke="#f2c23a" stroke-width="4"/></svg>
+        <h3 data-t="h-t">Shutter: how long</h3>
+        <p data-t="p-t">A curtain in front of the sensor opens for a moment. Longer lets in more light, but anything that moves meanwhile smears. A flying plane needs about 1/1000 s to look sharp. At night, a long time draws the lamp as a line.</p>
+      </div>
+      <div>
+        <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="#1c1d20"/><polygon points="32,18 44,25 44,39 32,46 20,39 20,25" fill="#f2c23a"/></svg>
+        <h3 data-t="h-f">Aperture: how wide</h3>
+        <p data-t="p-f">A hole of blades inside the lens. A small F number is a big hole: more light, and a blurrier background. The zoom makes the hole smaller, so this camera goes from F2.8 at wide angle to F6.5 at full zoom.</p>
+      </div>
+      <div>
+        <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="20" width="48" height="24" rx="12" fill="#1c1d20"/><path d="M16 32h8l4-8 6 16 4-8h10" fill="none" stroke="#f2c23a" stroke-width="4" stroke-linejoin="round"/></svg>
+        <h3 data-t="h-iso">ISO: how loud</h3>
+        <p data-t="p-iso">ISO does not catch any more light. It turns up the volume of what the sensor caught. The picture gets brighter, and grain comes with it. High ISO also shortens the longest shutter this camera allows.</p>
+      </div>
+    </div>
+    <div class="trade" id="trade"></div>
+  </div>
+</div>
+<footer class="band"><div class="wrap" data-t="foot">Ranges follow a 24–2000 mm ultrazoom bridge camera: shutter 1/4000 to 15 s (shorter limits above ISO 100), aperture F2.8–8, ISO 100–6400. The longest shutters at ISO 800 and 1600 and the zoom-to-aperture curve are about right, not exact. The photos are simulated.</div></footer>
+
+<script>
+{
+const T={
+en:{title:"Camera playground",intro:"Turn the wheels, press the shutter button and see what the photo of a flying paper plane would look like.",vScreen:"Screen: the photo",vInside:"Inside: where the light goes",shutter:"Shutter",aperture:"Aperture",zoom:"Zoom",light:"Light",day:"Sunny day",dusk:"Dusk",night:"Night, lamp on the plane",bgl:"Background and camera",photo:"Use my photo",garden:"Drawn garden",tripod:"Tripod",auto:"Fix brightness",shotsH:"Your shots",noShots:"Press the round shutter button on top of the camera. Your last shots appear here with their settings, so you can compare them.",learnH:"Three wheels, one bucket of light","h-t":"Shutter: how long","p-t":"A curtain in front of the sensor opens for a moment. Longer lets in more light, but anything that moves meanwhile smears. A flying plane needs about 1/1000 s to look sharp. At night, a long time draws the lamp as a line.","h-f":"Aperture: how wide","p-f":"A hole of blades inside the lens. A small F number is a big hole: more light, and a blurrier background. The zoom makes the hole smaller, so this camera goes from F2.8 at wide angle to F6.5 at full zoom.","h-iso":"ISO: how loud","p-iso":"ISO does not catch any more light. It turns up the volume of what the sensor caught. The picture gets brighter, and grain comes with it. High ISO also shortens the longest shutter this camera allows.",foot:"Ranges follow a 24–2000 mm ultrazoom bridge camera: shutter 1/4000 to 15 s (shorter limits above ISO 100), aperture F2.8–8, ISO 100–6400. The longest shutters at ISO 800 and 1600 and the zoom-to-aperture curve are about right, not exact. The photos are simulated.",
+dark:"Too dark. Give it more light: a longer shutter, a smaller F number, or a higher ISO.",bright:"Too bright, the white parts burn out. Use a shorter shutter, a bigger F number or a lower ISO.",okExp:"Brightness is right.",smear:"The plane is smeared: it flies {px} pixels while the shutter is open. Try 1/1000 s or shorter.",sharp:"The plane is sharp: the shutter is short enough to freeze it.",trail:"Light trail! The lamp draws the plane's path because the shutter stays open while it flies.",shake:"The whole picture shakes: your hands move {px} pixels. Use the tripod, zoom out, or shorten the shutter.",bokeh:"Blurry background: zoom and a wide aperture make the plane stand out.",grain:"ISO {iso} makes the picture grainy.",limT:"At ISO {iso} this camera allows at most {t}.",limF:"At this zoom the widest aperture is F{f}.",noPlane:"The plane already landed before the shutter closed, so only a faint ghost is left.",
+tri:"TRIPOD",
+cap0:"Light from the scene goes through the lens, through the hole in the blades, waits at the closed shutter, then fills the sensor's buckets. Press the shutter button.",
+capOpen:"Shutter open for {t}{speed}. Each bucket on the sensor fills with light.",slow:", shown slowed down",fast:", shown sped up",
+capAmp:"ISO ×{g} turns up the signal. {res}",capOver:"Buckets overflow: those parts turn pure white.",capUnder:"Buckets barely filled: the photo is dark.",capOk:"A good fill: the photo is well exposed.",
+lens:"lens",blades:"aperture",curtain:"shutter",sensor:"sensor",amp:"ISO amplifier",photoL:"photo",
+tradeH:["More light","less light"],tr1:"Shutter",tr1a:"longer: moving things smear",tr1b:"shorter: freezes motion",tr2:"Aperture",tr2a:"small F: blurry background",tr2b:"big F: everything sharper",tr3:"ISO",tr3a:"high: grainy",tr3b:"low: clean"},
+cs:{title:"Hrátky s foťákem",intro:"Otáčej kolečky, zmáčkni spoušť a uvidíš, jak by vypadala fotka letícího papírového letadla.",vScreen:"Displej: fotka",vInside:"Uvnitř: kudy jde světlo",shutter:"Čas",aperture:"Clona",zoom:"Zoom",light:"Světlo",day:"Slunečný den",dusk:"Soumrak",night:"Noc, lampička na letadle",bgl:"Pozadí a foťák",photo:"Moje fotka",garden:"Kreslená zahrada",tripod:"Stativ",auto:"Srovnat jas",shotsH:"Tvoje fotky",noShots:"Zmáčkni kulatou spoušť nahoře na foťáku. Poslední fotky se objeví tady i s nastavením, ať je můžeš porovnat.",learnH:"Tři kolečka, jeden kbelík světla","h-t":"Čas: jak dlouho","p-t":"Před snímačem se na chvilku otevře závěrka. Čím déle, tím víc světla, ale co se mezitím pohne, rozmaže se. Letící letadlo potřebuje asi 1/1000 s, aby bylo ostré. V noci dlouhý čas nakreslí lampičku jako čáru.","h-f":"Clona: jak široko","p-f":"Díra z lamel uvnitř objektivu. Malé číslo F je velká díra: víc světla a rozmazanější pozadí. Zoom díru zmenšuje, takže tenhle foťák má F2,8 na širokém úhlu a F6,5 na plném zoomu.","h-iso":"ISO: jak nahlas","p-iso":"ISO nechytí víc světla. Jen zesílí to, co snímač zachytil. Fotka zesvětlá, ale přibude zrnění. Vysoké ISO navíc zkracuje nejdelší čas, který foťák dovolí.",foot:"Rozsahy odpovídají ultrazoomu 24–2000 mm: čas 1/4000 až 15 s (nad ISO 100 kratší limit), clona F2,8–8, ISO 100–6400. Nejdelší časy při ISO 800 a 1600 a to, jak se clona zužuje se zoomem, jsou přibližné. Fotky jsou simulované.",
+dark:"Moc tmavé. Přidej světlo: delší čas, menší číslo F, nebo vyšší ISO.",bright:"Moc světlé, bílá místa se vypálí. Dej kratší čas, větší číslo F, nebo nižší ISO.",okExp:"Jas sedí.",smear:"Letadlo je rozmazané: během otevřené závěrky uletí {px} pixelů. Zkus 1/1000 s nebo kratší.",sharp:"Letadlo je ostré: čas je dost krátký, aby ho zmrazil.",trail:"Světelná stopa! Lampička nakreslí dráhu letadla, protože závěrka je otevřená celou dobu letu.",shake:"Celá fotka se třese: ruce se pohnou o {px} pixelů. Použij stativ, oddal zoom, nebo zkrať čas.",bokeh:"Rozmazané pozadí: zoom a otevřená clona letadlo krásně oddělí.",grain:"ISO {iso} dělá fotku zrnitou.",limT:"Při ISO {iso} foťák dovolí nejvýš {t}.",limF:"Při tomhle zoomu je nejotevřenější clona F{f}.",noPlane:"Letadlo přistálo dřív, než se závěrka zavřela, zbyl jen slabý duch.",
+tri:"STATIV",
+cap0:"Světlo ze scény projde objektivem a dírou v lamelách, počká u zavřené závěrky a pak plní kbelíčky na snímači. Zmáčkni spoušť.",
+capOpen:"Závěrka otevřená na {t}{speed}. Každý kbelíček na snímači se plní světlem.",slow:", zpomaleně",fast:", zrychleně",
+capAmp:"ISO ×{g} zesílí signál. {res}",capOver:"Kbelíčky přetékají: tahle místa budou čistě bílá.",capUnder:"Kbelíčky skoro prázdné: fotka bude tmavá.",capOk:"Tak akorát: fotka bude dobře osvětlená.",
+lens:"objektiv",blades:"clona",curtain:"závěrka",sensor:"snímač",amp:"ISO zesilovač",photoL:"fotka",
+tradeH:["Víc světla","míň světla"],tr1:"Čas",tr1a:"delší: pohyb se rozmaže",tr1b:"kratší: zmrazí pohyb",tr2:"Clona",tr2a:"malé F: rozmazané pozadí",tr2b:"velké F: víc je ostré",tr3:"ISO",tr3a:"vysoké: zrní",tr3b:"nízké: čisté"}};
+
+const SH=[1/4000,1/2000,1/1000,1/500,1/250,1/125,1/60,1/30,1/15,1/8,1/4,1/2,1,2,4,8,15];
+const FS=[2.8,3.2,3.5,4,4.5,5,5.6,6.3,7.1,8];
+const ISOS=[100,200,400,800,1600,3200,6400];
+const MAXT={100:15,200:8,400:4,800:2,1600:1,3200:.5,6400:.5};
+const SCN={day:{ev:14,dim:1,lamp:0},dusk:{ev:8,dim:.75,lamp:6},night:{ev:4,dim:.12,lamp:60}};
+const W=400,H=300,N=W*H,V=260,FLY=1.6,AIM=-30;
+const $=i=>document.getElementById(i);
+let st={lang:(navigator.language||'').startsWith('cs')?'cs':'en',scene:'dusk',ti:6,fi:1,ii:0,z:12,tripod:false,view:'screen',bg:'garden',seed:1};
+let photo=null,shots=[];
+const L=k=>T[st.lang][k]??T.en[k];
+const fmt=(s,o)=>s.replace(/\{(\w+)\}/g,(m,k)=>o[k]);
+const tl=t=>t>=1?(st.lang==='cs'?String(t).replace('.',','):t)+' s':t>=.5?(st.lang==='cs'?'0,5 s':'0.5 s'):'1/'+Math.round(1/t);
+const fl=f=>{const s=f.toFixed(1);return st.lang==='cs'?s.replace('.',','):s};
+const focal=()=>24*Math.pow(2000/24,st.z/100);
+const maxAp=f=>2.8*Math.pow(6.5/2.8,Math.log(f/24)/Math.log(2000/24));
+function eff(){
+  const f=focal(),iso=ISOS[st.ii],tset=SH[st.ti],t=Math.min(tset,MAXT[iso]),fmin=maxAp(f),fset=FS[st.fi],n=Math.max(fset,fmin);
+  return {f,iso,t,n,limT:tset>t,limF:fset<fmin,fmin,s:f/50};
+}
+// colour LUTs
+const toLin=new Float32Array(256);for(let i=0;i<256;i++)toLin[i]=Math.pow(i/255,2.2);
+const toS=new Uint8ClampedArray(4097);for(let i=0;i<=4096;i++)toS[i]=Math.round(255*Math.pow(i/4096,1/2.2));
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+// scene drawing
+const bc=document.createElement('canvas');bc.width=W;bc.height=H;const bx=bc.getContext('2d',{willReadFrequently:true});
+const pc=document.createElement('canvas');pc.width=W;pc.height=H;const px=pc.getContext('2d',{willReadFrequently:true});
+const PAL={
+ day:{sky:['#4f93d8','#bfe0f5'],hill1:'#a9c7b9',hill2:'#6fa55a',trees:'#3e7a3a',grass:['#7dbb4f','#5b9a3a'],fence:'#f3efe4',house:'#e9dcc4',roof:'#b5452f',win:'#41505e'},
+ dusk:{sky:['#5b4a86','#f2a45e'],hill1:'#8b6f8d',hill2:'#56604a',trees:'#38432f',grass:['#5d6e3c','#3f4f2b'],fence:'#d9c9b4',house:'#cbb59a',roof:'#80392c',win:'#ffd27a'},
+ night:{sky:['#0b1430','#27406e'],hill1:'#24324f',hill2:'#1d2a2a',trees:'#142019',grass:['#1d2f1d','#142214'],fence:'#7d8590',house:'#5d6470',roof:'#3a2f34',win:'#ffcf6b'}};
+function drawScene(c,s,light){
+  const p=PAL[light];c.save();c.setTransform(1,0,0,1,0,0);
+  c.translate(W/2,H/2);c.scale(s,s);c.translate(0,-AIM);
+  if(st.bg==='photo'&&photo){
+    const iw=photo.width,ih=photo.height,bw=W*50/24,bh=H*50/24,k=Math.max(bw/iw,bh/ih);
+    c.drawImage(photo,-iw*k/2,-ih*k/2,iw*k,ih*k);c.restore();return;
+  }
+  let g=c.createLinearGradient(0,-700,0,40);g.addColorStop(0,p.sky[0]);g.addColorStop(1,p.sky[1]);c.fillStyle=g;c.fillRect(-4000,-3000,8000,3040);
+  if(light==='night'){const r=rng(7);c.fillStyle='#fff';for(let i=0;i<260;i++){c.fillRect(-900+r()*1800,-700+r()*700,1.2,1.2)}c.fillStyle='#f4f1dc';c.beginPath();c.arc(230,-210,22,0,7);c.fill()}
+  else if(light==='day'){c.fillStyle='#fff8d6';c.beginPath();c.arc(-300,-250,30,0,7);c.fill();c.fillStyle='rgba(255,255,255,.9)';for(const[x,y,w]of[[-140,-180,70],[120,-140,90],[330,-230,60],[-420,-120,80]]){c.beginPath();c.ellipse(x,y,w,w*.32,0,0,7);c.ellipse(x+w*.4,y-w*.15,w*.5,w*.3,0,0,7);c.fill()}}
+  else{c.fillStyle='rgba(255,200,160,.55)';for(const[x,y,w]of[[-160,-150,110],[200,-110,130]]){c.beginPath();c.ellipse(x,y,w,w*.18,0,0,7);c.fill()}}
+  c.fillStyle=p.hill1;c.beginPath();c.moveTo(-1200,60);for(let x=-1200;x<=1200;x+=40)c.lineTo(x,10-30*Math.sin(x/170)-18*Math.sin(x/61));c.lineTo(1200,400);c.lineTo(-1200,400);c.fill();
+  c.fillStyle=p.hill2;c.beginPath();c.moveTo(-1200,80);for(let x=-1200;x<=1200;x+=40)c.lineTo(x,48-16*Math.sin(x/120+1));c.lineTo(1200,400);c.lineTo(-1200,400);c.fill();
+  c.fillStyle=p.trees;for(let x=-1000;x<1000;x+=38){const h=26+14*Math.sin(x*1.7);c.beginPath();c.ellipse(x,52-h/2,16,h/2+6,0,0,7);c.fill()}
+  // house
+  c.fillStyle=p.house;c.fillRect(150,14,90,52);c.fillStyle=p.roof;c.beginPath();c.moveTo(140,16);c.lineTo(195,-22);c.lineTo(250,16);c.fill();c.fillStyle=p.win;c.fillRect(165,28,18,16);c.fillRect(205,28,18,16);
+  g=c.createLinearGradient(0,60,0,420);g.addColorStop(0,p.grass[0]);g.addColorStop(1,p.grass[1]);c.fillStyle=g;c.fillRect(-4000,60,8000,3000);
+  c.fillStyle=p.fence;for(let x=-620;x<620;x+=30){c.fillRect(x,70,5,26)}c.fillRect(-620,76,1240,4);c.fillRect(-620,88,1240,4);
+  c.restore();
+}
+function planeAt(tau){const x=V*tau,y=-30+26*Math.sin(1.2*tau)-6*tau;const dy=26*1.2*Math.cos(1.2*tau)-6;return{x,y,a:Math.atan2(dy,V)}}
+function drawPlane(c,X,Y,a,s,light){
+  const k=SCN[light].dim,tone=v=>Math.round(v*Math.max(k,.001)**(1/2.2));
+  c.save();c.translate(X,Y);c.rotate(a);c.scale(s,s);
+  const w=tone(250),m=tone(200),r=`rgb(${tone(225)},${tone(48)},${tone(30)})`;
+  c.fillStyle=`rgb(${m},${m},${tone(205)})`;c.beginPath();c.moveTo(30,0);c.lineTo(-22,2);c.lineTo(-26,9);c.closePath();c.fill();
+  c.fillStyle=`rgb(${w},${w},${tone(245)})`;c.beginPath();c.moveTo(30,0);c.lineTo(-28,-15);c.lineTo(-22,2);c.closePath();c.fill();
+  c.strokeStyle=r;c.lineWidth=2.2;c.beginPath();c.moveTo(8,-4);c.lineTo(-22,-11);c.stroke();
+  c.restore();
+}
+// blur (3x box), planar float arrays
+function boxBlur(a,tmp,r){if(r<1)return;for(let it=0;it<3;it++){
+  for(let y=0;y<H;y++){const o=y*W;let s=0;for(let x=-r;x<=r;x++)s+=a[o+Math.min(W-1,Math.max(0,x))];for(let x=0;x<W;x++){tmp[o+x]=s/(2*r+1);s+=a[o+Math.min(W-1,x+r+1)]-a[o+Math.max(0,x-r)]}}
+  for(let x=0;x<W;x++){let s=0;for(let y=-r;y<=r;y++)s+=tmp[Math.min(H-1,Math.max(0,y))*W+x];for(let y=0;y<H;y++){a[y*W+x]=s/(2*r+1);s+=tmp[Math.min(H-1,y+r+1)*W+x]-tmp[Math.max(0,y-r)*W+x]}}}}
+const B=[new Float32Array(N),new Float32Array(N),new Float32Array(N)],M=[new Float32Array(N),new Float32Array(N),new Float32Array(N)],TMP=new Float32Array(N);
+const lcd=$('lcd'),lx=lcd.getContext('2d');const out=lx.createImageData(W,H);
+let last={};
+function render(){
+  const e=eff(),sc=SCN[st.scene],s=e.s,t=e.t,R=rng(st.seed*9973+st.ti*31+st.ii);
+  // background
+  drawScene(bx,s,st.scene);
+  const d=bx.getImageData(0,0,W,H).data,dim=(st.bg==='photo'&&photo)?sc.dim:1;
+  for(let i=0;i<N;i++){B[0][i]=toLin[d[i*4]]*dim;B[1][i]=toLin[d[i*4+1]]*dim;B[2][i]=toLin[d[i*4+2]]*dim}
+  const fa=e.f/5.6,blur=Math.min(40,W*(fa*fa/(e.n*8000))/6.17);
+  const br=Math.round(blur/1.7);for(const c of B)boxBlur(c,TMP,br);
+  // shake path
+  const A=st.tripod?0:Math.min(60,e.f*t*.35),ph=[R()*6.3,R()*6.3,R()*6.3,R()*6.3],sh=u=>A?[A*(.7*Math.sin(6.3*u*.8+ph[0])+.3*Math.sin(6.3*u*2.3+ph[1]))/1,A*(.7*Math.sin(6.3*u*.6+ph[2])+.3*Math.sin(6.3*u*1.9+ph[3]))]:[0,0];
+  const K=A?Math.min(24,Math.ceil(A*1.5)):1;
+  for(const c of M)c.fill(0);
+  for(let k=0;k<K;k++){const[ox,oy]=sh((k+.5)/K).map(Math.round);
+    for(let y=0;y<H;y++){const sy=Math.min(H-1,Math.max(0,y+oy))*W,o=y*W;for(let x=0;x<W;x++){const si=sy+Math.min(W-1,Math.max(0,x+ox));M[0][o+x]+=B[0][si];M[1][o+x]+=B[1][si];M[2][o+x]+=B[2][si]}}}
+  if(K>1)for(const c of M)for(let i=0;i<N;i++)c[i]/=K;
+  // plane
+  const a0=Math.max(-t/2,-FLY),b0=Math.min(t/2,FLY),inFlight=b0>a0;
+  let planePx=0;
+  if(inFlight){
+    const span=b0-a0;planePx=V*s*span;
+    const n=Math.max(1,Math.min(40,Math.ceil(planePx/1.5)+Math.ceil(A)));const wgt=span/n/t;
+    for(let i=0;i<n;i++){const tau=a0+span*(i+.5)/n,p=planeAt(tau),[ox,oy]=sh((tau+t/2)/t);
+      const X=W/2+p.x*s-ox,Y=H/2+(p.y-AIM)*s-oy,rad=32*s+4;
+      const x0=Math.max(0,Math.floor(X-rad)),y0=Math.max(0,Math.floor(Y-rad)),x1=Math.min(W,Math.ceil(X+rad)),y1=Math.min(H,Math.ceil(Y+rad));
+      if(x1<=x0||y1<=y0)continue;
+      px.clearRect(x0,y0,x1-x0,y1-y0);drawPlane(px,X,Y,p.a,s,st.scene);
+      const pd=px.getImageData(x0,y0,x1-x0,y1-y0).data,bw=x1-x0;
+      for(let yy=y0;yy<y1;yy++)for(let xx=x0;xx<x1;xx++){const j=((yy-y0)*bw+xx-x0)*4,al=pd[j+3]/255;if(!al)continue;const o=yy*W+xx;
+        for(let ch=0;ch<3;ch++)M[ch][o]+=wgt*al*(toLin[pd[j+ch]]-M[ch][o])}
+    }
+    // lamp on the nose
+    if(sc.lamp){const m=Math.max(1,Math.min(2500,Math.ceil(planePx/.5)+Math.ceil(A*3))),lw=span/m/t*sc.lamp,sg=.9+.25*Math.sqrt(s);
+      for(let i=0;i<m;i++){const tau=a0+span*(i+.5)/m,p=planeAt(tau),[ox,oy]=sh((tau+t/2)/t);
+        const X=W/2+(p.x+27*Math.cos(p.a))*s-ox,Y=H/2+(p.y-AIM+27*Math.sin(p.a))*s-oy,r=Math.ceil(sg*3);
+        for(let yy=Math.max(0,Math.floor(Y-r));yy<=Math.min(H-1,Math.ceil(Y+r));yy++)for(let xx=Math.max(0,Math.floor(X-r));xx<=Math.min(W-1,Math.ceil(X+r));xx++){
+          const q=((xx-X)**2+(yy-Y)**2)/(2*sg*sg),v=lw*Math.exp(-q)/(6.28*sg*sg),o=yy*W+xx;M[0][o]+=v;M[1][o]+=v*.93;M[2][o]+=v*.7}}}
+  }
+  // exposure
+  const gain=t*(e.iso/100)/(e.n*e.n)*Math.pow(2,sc.ev);
+  let avg=0;for(let i=0;i<N;i+=7)avg+=.2*M[0][i]+.7*M[1][i]+.1*M[2][i];avg/=N/7;
+  const evd=Math.log2(Math.max(1e-6,gain*avg/.18));
+  const g2=Math.sqrt(e.iso/100),od=out.data;
+  for(let i=0;i<N;i++){const nz=(R()+R()+R()-1.5)*1.4,cn=g2*(.004+.03*Math.sqrt(Math.max(0,M[1][i]*gain)))*.9;
+    for(let ch=0;ch<3;ch++){let v=M[ch][i]*gain+cn*(nz+(R()-.5)*.6);v=v<0?0:v>1?1:v;od[i*4+ch]=toS[(v*4096)|0]}od[i*4+3]=255}
+  lx.putImageData(out,0,0);
+  last={e,evd,planePx:t<=2*FLY?V*s*t:planePx,A,blur,inFlight,t};
+  osd();tips();
+}
+function osd(){const{e,evd}=last;
+  $('o-t').textContent=tl(e.t);$('o-f').textContent='F'+fl(e.n);$('o-iso').textContent='ISO '+e.iso;$('o-z').textContent=Math.round(e.f)+' mm';
+  $('o-t').className=e.limT?'warn':'';$('o-f').className=e.limF?'warn':'';$('o-tri').textContent=st.tripod?L('tri'):'';
+  const m=Math.max(-3,Math.min(3,evd));$('o-m').style.left=(50+m/3*50)+'%';$('o-m').style.borderBottomColor=Math.abs(evd)>1.3?'#ff8a75':'#8fe36b';
+  $('v-t').textContent=tl(e.t);$('v-f').textContent='F'+fl(e.n);$('v-iso').textContent=e.iso;$('v-z').textContent=Math.round(e.f)+' mm';
+  $('v-t').className=e.limT?'lim':'';$('v-f').className=e.limF?'lim':'';
+}
+function tips(){const{e,evd,planePx,A,blur,inFlight,t}=last,sc=SCN[st.scene],o=[];
+  if(evd<-1.3)o.push(['bad',L('dark')]);else if(evd>1.3)o.push(['bad',L('bright')]);else o.push(['good',L('okExp')]);
+  if(sc.lamp&&planePx>40&&st.scene==='night')o.push(['good',L('trail')]);
+  else if(planePx>6)o.push(['bad',fmt(L('smear'),{px:Math.round(planePx)})]);else o.push(['good',L('sharp')]);
+  if(t>2*FLY)o.push(['',L('noPlane')]);
+  if(A>2.5)o.push(['bad',fmt(L('shake'),{px:Math.round(A*2)})]);
+  if(blur>3)o.push(['good',L('bokeh')]);
+  if(e.iso>=1600)o.push(['',fmt(L('grain'),{iso:e.iso})]);
+  if(e.limT)o.push(['',fmt(L('limT'),{iso:e.iso,t:tl(MAXT[e.iso])})]);
+  if(e.limF)o.push(['',fmt(L('limF'),{f:fl(e.fmin)})]);
+  const box=$('tips');box.textContent='';for(const[c,x]of o){const p=document.createElement('p');p.className=c;p.textContent=x;box.appendChild(p)}
+}
+let q=0;const schedule=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;render();if(st.view==='inside')drawInside(0)})};
+
+// inside view
+const svg=$('inside'),NS='http://www.w3.org/2000/svg';
+function drawInside(phase,fill){
+  const e=eff(),{evd}=last,lensLen=110+130*st.z/100,x0=120,x1=x0+lensLen,mid=(x0+x1)/2,open=Math.max(8,110*2.8/e.n*(st.z>60?.9:1));
+  const sx=x1+60,cy=300,shutY=phase?(phase>=1?-1:1):0;
+  const raw=Math.pow(2,evd)/(e.iso/100)*.5,outv=Math.pow(2,evd)*.5,lv=fill??0;
+  let h=`<defs><linearGradient id="gb" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3a3c41"/><stop offset="1" stop-color="#1c1d20"/></linearGradient></defs>`;
+  h+=`<rect x="0" y="0" width="800" height="700" fill="#101216"/>`;
+  // source plane + lamp
+  h+=`<g transform="translate(40 ${cy}) scale(1.1)"><path d="M30 0L-28-15L-22 2Z" fill="#f4f4ee"/><path d="M30 0L-22 2L-26 9Z" fill="#c8c8cc"/><circle cx="30" cy="0" r="5" fill="#ffe27a"/></g>`;
+  // beam
+  const beam=`M70 ${cy-open*1.15} L${x0} ${cy-open*1.2} L${mid} ${cy-open} L${sx} ${cy} L${mid} ${cy+open} L${x0} ${cy+open*1.2} L70 ${cy+open*1.15}Z`;
+  h+=`<path d="${beam}" fill="rgba(255,226,122,.22)"/>`;
+  h+=`<g id="rays" stroke="#ffe27a" stroke-width="2.5" stroke-dasharray="10 10" opacity=".9">`;
+  for(const f of[-1,-.5,0,.5,1]){const ya=cy+f*open;h+=`<line x1="70" y1="${cy+f*open*1.15}" x2="${mid}" y2="${ya}" style="animation:flow .6s linear infinite"/>`;
+    if(phase>0&&phase<1)h+=`<line x1="${mid}" y1="${ya}" x2="${sx}" y2="${cy}" style="animation:flow .6s linear infinite"/>`;
+    else h+=`<line x1="${mid}" y1="${ya}" x2="${x1+40}" y2="${cy+f*open*(1-(x1+40-mid)/(sx-mid))}" style="animation:flow .6s linear infinite"/>`}
+  h+=`</g>`;
+  // lens barrel
+  h+=`<rect x="${x0}" y="${cy-150}" width="${lensLen}" height="300" rx="10" fill="none" stroke="#5a5c62" stroke-width="6"/>`;
+  for(const lx of[x0+16,x0+lensLen*.33,x1-22])h+=`<ellipse cx="${lx}" cy="${cy}" rx="11" ry="128" fill="rgba(150,200,255,.35)" stroke="#9cc8f0" stroke-width="2"/>`;
+  // blades
+  h+=`<rect x="${mid-7}" y="${cy-146}" width="14" height="${146-open}" fill="#2b2d31" stroke="#777" /><rect x="${mid-7}" y="${cy+open}" width="14" height="${146-open}" fill="#2b2d31" stroke="#777"/>`;
+  // shutter curtain
+  const curH=phase>0&&phase<1?0:170;
+  h+=`<rect x="${x1+40}" y="${cy-85}" width="10" height="${curH}" fill="#e0301e"/>`;
+  // sensor buckets
+  const bucketsH=8,bh=170/bucketsH;for(let i=0;i<bucketsH;i++){const y=cy-85+i*bh,lvl=Math.min(1,lv*raw*(0.6+0.8*Math.abs(Math.sin(i*1.7))));
+    h+=`<rect x="${sx}" y="${y+2}" width="26" height="${bh-4}" fill="#0c0c0e" stroke="#6d6f75"/><rect x="${sx+2}" y="${y+2+(bh-4)*(1-lvl)}" width="22" height="${(bh-4)*lvl}" fill="${lvl>=1?'#fff':'#ffe27a'}"/>`}
+  // amp
+  const ax=sx+96,gn=e.iso/100;
+  h+=`<rect x="${ax}" y="${cy-45}" width="84" height="90" rx="12" fill="url(#gb)" stroke="#6d6f75"/><text x="${ax+42}" y="${cy+9}" text-anchor="middle" font-family="Archivo Narrow" font-weight="700" font-size="26" fill="#fff">×${gn}</text>`;
+  h+=`<path d="M${sx+30} ${cy}H${ax}" stroke="#6d6f75" stroke-width="4"/>`;
+  // result tile
+  const rx=ax+110,ol=Math.min(1,lv*outv),gv=Math.round(255*Math.pow(ol,1/2.2));
+  h+=`<path d="M${ax+84} ${cy}H${rx}" stroke="#6d6f75" stroke-width="4"/><rect x="${rx}" y="${cy-50}" width="110" height="100" rx="6" fill="rgb(${gv},${gv},${gv})" stroke="#6d6f75"/>`;
+  if(lv&&e.iso>=800){const R=rng(3);for(let i=0;i<Math.min(120,e.iso/30);i++)h+=`<rect x="${rx+R()*106}" y="${cy-48+R()*96}" width="2" height="2" fill="${R()>.5?'#f55':'#5cf'}"/>`}
+  // labels
+  const lab=(x,y,k)=>`<text x="${x}" y="${y}" text-anchor="middle" font-family="Inter" font-weight="600" font-size="26" fill="#e9e9e4">${L(k)}</text>`;
+  h+=lab(mid,cy-170,'lens')+lab(mid,cy+190,'blades')+`<text x="${mid}" y="${cy+218}" text-anchor="middle" font-family="Archivo Narrow" font-weight="700" font-size="26" fill="#ffe27a">F${fl(e.n)}</text>`;
+  h+=lab(x1+45,cy-128,'curtain')+`<text x="${x1+45}" y="${cy+112}" text-anchor="middle" font-family="Archivo Narrow" font-weight="700" font-size="26" fill="#ffe27a">${tl(e.t)}</text>`;
+  h+=lab(sx+13,cy-98,'sensor')+lab(ax+42,cy+78,'amp')+lab(rx+55,cy-64,'photoL');
+  const vw=rx+130;svg.setAttribute('viewBox',`10 ${cy-vw*.375} ${vw} ${vw*.75}`);
+  svg.innerHTML=h;
+}
+let anim=0;
+function playInside(){
+  const e=eff(),t=e.t,red=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let dur=t,sp='';if(t<.6){dur=1.2;sp=L('slow')}else if(t>3){dur=3;sp=L('fast')}
+  if(red)dur=.01;
+  $('cap').textContent=fmt(L('capOpen'),{t:tl(t),speed:sp});
+  cancelAnimationFrame(anim);const t0=performance.now();
+  const step=now=>{const u=Math.max(0,Math.min(1,(now-t0)/1000/dur));drawInside(u<1?.5:1,u);
+    if(u<1)anim=requestAnimationFrame(step);else{const v=Math.pow(2,last.evd);$('cap').textContent=fmt(L('capAmp'),{g:e.iso/100,res:v>2.4?L('capOver'):v<.4?L('capUnder'):L('capOk')})}};
+  anim=requestAnimationFrame(step);
+}
+
+// UI
+function setView(v){st.view=v;$('v-screen').setAttribute('aria-pressed',v==='screen');$('v-inside').setAttribute('aria-pressed',v==='inside');
+  lcd.hidden=v!=='screen';$('osd').hidden=v!=='screen';svg.hidden=v!=='inside';
+  if(v==='inside'){drawInside(0);$('cap').textContent=L('cap0')}else $('cap').textContent='';snap()}
+function apply(){document.documentElement.lang=st.lang;
+  document.querySelectorAll('[data-t]').forEach(n=>n.textContent=L(n.dataset.t));
+  $('l-cs').setAttribute('aria-pressed',st.lang==='cs');$('l-en').setAttribute('aria-pressed',st.lang==='en');
+  for(const k of['day','dusk','night'])$('sc-'+k).setAttribute('aria-pressed',st.scene===k);
+  $('tripod').setAttribute('aria-pressed',st.tripod);$('garden').setAttribute('aria-pressed',st.bg==='garden');
+  $('s-t').value=st.ti;$('s-f').value=st.fi;$('s-iso').value=st.ii;$('s-z').value=st.z;
+  $('shoot').setAttribute('aria-label',st.lang==='cs'?'Spoušť':'Shoot');
+  trade();shotsDraw();
+}
+function trade(){const rows=[['tr1','tr1a','tr1b','#e0301e'],['tr2','tr2a','tr2b','#2f6fd6'],['tr3','tr3a','tr3b','#1f8a4c']];
+  const hd=L('tradeH');
+  $('trade').innerHTML=`<div><span></span><span style="display:flex;justify-content:space-between;font-weight:600"><span>← ${hd[0]}</span><span>${hd[1]} →</span></span></div>`+rows.map(([a,b,c,col])=>`<div><span style="font-weight:600">${L(a)}</span><div class="bar"><i style="background:${col};flex:1">${L(b)}</i><i style="background:#555a;color:var(--ink);flex:1;text-align:right">${L(c)}</i></div></div>`).join('');}
+function snap(){window.claude?.hot?.snapshot?.(()=>({...st}))}
+const bind=(id,k)=>$(id).addEventListener('input',ev=>{st[k]=+ev.target.value;snap();schedule()});
+bind('s-t','ti');bind('s-f','fi');bind('s-iso','ii');bind('s-z','z');
+for(const k of['day','dusk','night'])$('sc-'+k).onclick=()=>{st.scene=k;apply();snap();schedule()};
+$('l-cs').onclick=()=>{st.lang='cs';apply();snap();schedule();if(st.view==='inside')$('cap').textContent=L('cap0')};
+$('l-en').onclick=()=>{st.lang='en';apply();snap();schedule();if(st.view==='inside')$('cap').textContent=L('cap0')};
+$('tripod').onclick=()=>{st.tripod=!st.tripod;apply();snap();schedule()};
+$('garden').onclick=()=>{st.bg='garden';apply();snap();schedule()};
+$('photo').onchange=ev=>{const f=ev.target.files?.[0];if(!f)return;const im=new Image();im.onload=()=>{photo=im;st.bg='photo';apply();schedule()};im.src=URL.createObjectURL(f)};
+$('v-screen').onclick=()=>setView('screen');$('v-inside').onclick=()=>setView('inside');
+$('auto').onclick=()=>{// choose the shutter closest to a correct exposure, then ISO if needed
+  const e=eff();let best=st.ti,bd=1e9;for(let i=0;i<SH.length;i++){const t=Math.min(SH[i],MAXT[e.iso]);const d=Math.abs(last.evd+Math.log2(t/last.e.t));if(d<bd-1e-9){bd=d;best=i}}
+  st.ti=best;apply();snap();schedule()};
+$('shoot').onclick=()=>{st.seed++;render();const f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');
+  const e=last.e;shots.unshift({src:lcd.toDataURL('image/jpeg',.75),label:`${tl(e.t)} · F${fl(e.n)} · ISO ${e.iso} · ${Math.round(e.f)} mm`});shots=shots.slice(0,6);shotsDraw();
+  if(st.view==='inside')playInside();snap()};
+function shotsDraw(){const b=$('shots');if(!shots.length){b.innerHTML=`<p class="empty">${L('noShots')}</p>`;return}
+  b.textContent='';for(const s of shots){const f=document.createElement('figure'),i=new Image(),c=document.createElement('figcaption');i.src=s.src;i.alt=s.label;c.textContent=s.label;f.append(i,c);b.appendChild(f)}}
+function start(d){if(d&&typeof d==='object'&&d.scene)st={...st,...d,bg:'garden'};apply();setView(st.view);render()}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
