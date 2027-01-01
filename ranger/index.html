@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ranger puzzles</title>
+<meta name="description" content="Ten printable word puzzles for readers of the Ranger's Apprentice and Brotherband books: word searches, crossword, codeword, kriss-kross, knight's path, scytale, pigpen, word ladders and a logic puzzle.">
+<style>
+@font-face{font-family:Gotisch;font-weight:700;src:url(fonts/grenze-gotisch-latin-700-normal.woff2)}
+@font-face{font-family:Alegreya;font-weight:400;src:url(fonts/alegreya-sans-latin-400-normal.woff2)}
+@font-face{font-family:Alegreya;font-weight:700;src:url(fonts/alegreya-sans-latin-700-normal.woff2)}
+:root{--forest:#34432f;--moss:#435539;--bark:#28331f;--pale:#e9eedd;--ink:#161a12;--mid:#5d6656;--hair:#a9b09f;--shade:#dfe5d2}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);font:18px/1.45 Alegreya,system-ui,sans-serif;background:radial-gradient(ellipse 34% 26% at 22% 24%,var(--moss),transparent),radial-gradient(ellipse 30% 34% at 74% 70%,var(--bark),transparent),var(--forest);background-size:620px 480px}
+header,footer{max-width:800px;margin:0 auto;padding:44px 20px 28px;color:var(--pale)}
+h1,h2{font-family:Gotisch,serif;font-weight:700;line-height:1;margin:0;text-wrap:balance}
+h1{font-size:clamp(52px,11vw,88px)}
+header p{max-width:56ch;margin:14px 0 0;font-size:20px}
+header a{color:inherit}
+.toc{columns:2 240px;margin:22px 0 0;padding-left:24px}.toc li{break-inside:avoid;padding:3px 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 0}
+button{font:700 18px/1 Alegreya,sans-serif;min-height:46px;padding:0 18px;border:2px solid var(--pale);border-radius:6px;background:none;color:var(--pale);cursor:pointer}
+button.main{background:var(--pale);color:var(--bark)}
+button:focus-visible,a:focus-visible{outline:3px solid #f0b840;outline-offset:3px}
+.sheet{background:#fff;max-width:800px;margin:0 auto 28px;padding:38px clamp(16px,5vw,46px);position:relative}
+.sheet h2{font-size:46px;margin-bottom:10px;padding-right:80px}
+.sheet p{margin:0 0 10px;max-width:68ch}
+.sheet button{position:absolute;right:clamp(16px,5vw,46px);top:36px;color:var(--ink);border-color:var(--hair);min-height:44px;padding:0 14px;font-size:16px}
+svg{display:block;width:100%;height:auto;margin:14px auto;font-family:Alegreya,sans-serif;overflow:visible}
+svg text{text-anchor:middle;fill:var(--ink)}
+.words{columns:4 120px;list-style:none;margin:12px 0;padding:0;font-size:17px}.words li{break-inside:avoid}
+.blanks{display:flex;flex-wrap:wrap;gap:10px 20px;margin:14px 0 0}
+.blanks span{display:flex;gap:4px}.blanks i{width:22px;height:28px;border-bottom:2px solid var(--ink)}
+.clues{display:grid;grid-template-columns:1fr 1fr;gap:6px 28px;font-size:15.5px;line-height:1.28}
+.clues h3{margin:0 0 4px;font-size:17px}.clues ol{list-style:none;margin:0;padding:0}.clues li{padding:1px 0 1px 27px;text-indent:-27px}.clues b{display:inline-block;width:27px;text-indent:0}
+.bylen{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:10px 12px;font-size:17px;margin-top:14px}.bylen div{line-height:1.35}.bylen b{display:block;border-bottom:1px solid var(--hair);margin-bottom:3px}
+.key{display:grid;grid-template-columns:repeat(12,1fr);max-width:600px;margin:12px auto;border:1px solid var(--ink);border-width:1px 0 0 1px}
+.key div{border:1px solid var(--ink);border-width:0 1px 1px 0;height:44px;font-size:12px;padding:1px 3px;position:relative}.key b{position:absolute;inset:12px 0 0;text-align:center;font-size:20px;line-height:1.4}
+.alpha{letter-spacing:.42em;text-align:center;font-size:20px;max-width:none!important}
+.lad{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:30px 40px;margin-top:20px}
+.lad ol{list-style:none;margin:0;padding:0}.lad li{display:flex;align-items:center;gap:12px;margin-bottom:5px;font-size:16px;line-height:1.2}
+.lad s{display:flex;text-decoration:none;flex:none}.lad i{font:700 21px/32px Alegreya;width:32px;height:34px;border:1.5px solid var(--ink);margin-right:-1.5px;text-align:center}.lad .end i{background:var(--shade)}
+table{border-collapse:collapse;width:calc(100% - 2px);margin:16px 0}th,td{border:1.5px solid var(--ink);padding:6px 8px;text-align:left}td{height:46px}
+.hints li{margin-bottom:7px}.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:12px}.opts ul{margin:0;padding:0;list-style:none}
+.sol{display:none}.show .sol{display:block}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:26px 34px;margin-top:16px}
+.grid2 section{break-inside:avoid}.grid2 h3{margin:0 0 4px;font-size:20px}.grid2 svg{margin:6px 0}.grid2 p{font-size:16px;margin:4px 0}.grid2 table{font-size:14px;margin:6px 0}.grid2 td,.grid2 th{height:auto;padding:3px 5px;border-width:1px}
+footer{padding-top:8px;font-size:16px}
+@media(max-width:560px){.clues,.grid2{grid-template-columns:1fr}.opts{gap:8px;font-size:15px}.sheet button{position:static;margin-bottom:12px}.sheet h2{font-size:38px;padding:0}.key{grid-template-columns:repeat(8,1fr)}.alpha{letter-spacing:.15em;font-size:17px}th,td{padding:5px;font-size:15px}.lad{grid-template-columns:1fr}}
+@page{size:A4;margin:12mm}
+@media print{
+ body{background:none;font-size:16px}header,footer,.sheet button{display:none}
+ .sheet,.show .sheet{max-width:none;margin:0;padding:0;break-after:page;display:block}.sheet.sol,.show .sheet.sol{display:none}
+ .sheet:last-of-type{break-after:auto}
+ .psol .sheet{display:none!important}.psol .sheet.sol{display:block!important}
+ .one .sheet{display:none!important}.one .sheet.this{display:block!important;break-after:auto}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<header>
+<h1>Ranger puzzles</h1>
+<p>Ten puzzles to print and solve with a pencil, for people who know the Ranger’s Apprentice and Brotherband books very well. The clues give away a lot, so read the books first.</p>
+<div class="row"><button class="main" id="pp">Print the puzzles</button><button id="ps">Print the solutions</button><button id="ss" aria-expanded="false">Show solutions</button></div>
+<ol class="toc" id="toc"></ol>
+</header>
+<main id="main"></main>
+<footer><p>Unofficial puzzles made by fans. Ranger’s Apprentice and Brotherband are by John Flanagan.</p></footer>
+<script>
+const D={"kk":{"grid":["S...P...........","E.R.I.........M.","A.E.C..S..GORLAN","C.D.T..K......G.","LIMMAT.ALPINA.Y.","I.O..E.N..T...A.","F.N..U.D.SOCORRO","F.T..T.I...E..A.","...HALLASHOLM...",".C.I.A.....T...C",".A.B.N.GALLICA.L",".R.E.D.....C...O",".A.R.T...ARALUEN",".W.N...........M","MACINDAW.NORGATE",".Y.A...........L"],"words":["ITO","PICTA","ALPINA","GORLAN","LIMMAT","ARALUEN","CARAWAY","CELTICA","CLONMEL","GALLICA","MAGYARA","NORGATE","REDMONT","SKANDIA","SOCORRO","HIBERNIA","MACINDAW","SEACLIFF","TEUTLANDT","HALLASHOLM"]},"pp":{"text":"THE OUTSIDERS HAVE HIRED GENOVESAN ASSASSINS WATCH THE ROAD AND TELL HALT"},"kn":{"grid":["TNNNTE","DERGIO","AHHHRS","VTEBTC","EEEAES","MABLKR"],"path":[[0,0],[2,1],[4,0],[5,2],[4,4],[2,5],[0,4],[1,2],[2,0],[0,1],[1,3],[0,5],[2,4],[4,5],[5,3],[3,2],[5,1],[3,0],[1,1],[0,3],[1,5],[3,4],[5,5],[4,3],[3,5],[5,4],[3,3],[4,1],[2,2],[1,4],[0,2],[1,0],[3,1],[2,3],[4,2],[5,0]],"lengths":[3,4,7,5,2,5,6,4],"text":"THE BEST RANGERS LEAVE NO TRACK BEHIND THEM"},"sc":{"strip":"HAENDODDGNRYAROSBWOFEENPISFBERRORAEERINS","turn":5,"text":"HORSES READY BEFORE DAWN BRING ROPE AND NO FIRES"},"ws1":{"grid":["TJENNYIDREPMUB","YTMADDIELBASMH","ENILUAPECAPOYB","GILANREPPORCEI","NENTEZALBGINLN","ABELARDBAHTEWA","COENEFUREECROG","NNTKCHAHWRHERI","UYCACTSSYLAKCR","DITEHYENDORKRR","KECAROHFORDTHE","TENNYSONARALDB","ECOFCASSANDRAF","EGEORGEERADLOF"],"words":["ABELARD","ALYSS","ARALD","BERRIGAN","BLAZE","BUMPER","CASSANDRA","CHUBB","CROPPER","CROWLEY","DUNCAN","EBONY","ERAK","FOLDAR","GEORGE","GILAN","HORACE","JENNY","KEREN","KICKER","MADDIE","MORGARATH","PAULINE","PRITCHARD","RODNEY","SABLE","TENNYSON"],"at":{"PRITCHARD":[2,10,10,10],"CASSANDRA":[12,4,12,12],"TENNYSON":[11,0,11,7],"MORGARATH":[1,12,9,4],"CROPPER":[3,11,3,5],"BERRIGAN":[11,13,4,13],"ABELARD":[5,0,5,6],"DUNCAN":[9,0,4,0],"CROWLEY":[8,12,2,12],"FOLDAR":[13,13,13,8],"PAULINE":[2,6,2,0],"JENNY":[0,1,0,5],"KICKER":[10,0,5,5],"ARALD":[11,8,11,12],"GEORGE":[13,1,13,6],"KEREN":[8,11,4,11],"MADDIE":[1,2,1,7],"HORACE":[10,6,10,1],"RODNEY":[9,10,9,5],"BUMPER":[0,13,0,8],"CHUBB":[8,4,4,8],"GILAN":[3,0,3,4],"BLAZE":[4,8,4,4],"ALYSS":[8,10,8,6],"EBONY":[4,1,8,1],"SABLE":[1,11,1,7],"ERAK":[6,8,9,11]},"message":"TIDY THE CABIN THEN FETCH WATER FOR THE COFFEE"},"lg":{"rangers":["Halt","Will","Gilan","Crowley","Berrigan"],"suppers":["rabbit stew","grilled trout","venison","mutton pie","bread and cheese"],"lost":["bowstring","glove","whetstone","spoon","left boot"],"clues":["The two men who were once Halt’s apprentices camped side by side.","Abelard’s rider camped somewhere further from the river than Cropper’s rider.","The Ranger in tent 3 ate venison.","Blaze’s rider lost a glove.","The one-legged jongleur camped at one end of the row and did not eat fish.","Whoever ate the mutton pie camped right beside whoever lost his spoon.","The Ranger who lost his bowstring had the tent nearest the river.","Pritchard’s two old pupils ate the rabbit stew and the bread and cheese, in some order.","Whoever lost his spoon had to eat rabbit stew with a twig.","Tug’s rider did not lose his whetstone.","The man who went home with one boot did not eat fish.","The Corps Commandant did not camp next to the jongleur."],"answer":[[1,"Crowley","bread and cheese","bowstring"],[2,"Gilan","grilled trout","glove"],[3,"Will","venison","left boot"],[4,"Halt","rabbit stew","spoon"],[5,"Berrigan","mutton pie","whetstone"]]},"ws2":{"grid":["LRIKSLORROCOSN","OWGITSRFSKRAHS","EEDANIRAKKIVRO","TSTEFANHJESPER","TEMANGLERRDOBL","UGLIMMATTEEBMA","RAOAIDNAKSRBAM","SREFMIKKELAAOO","GANIGHTWOLFMKD","UVLMLOHSALLAHN","DGOYRESRAVENHA","ENEADFOOLKATST","NIVDEIHECAVAZS","NROHTSAAFLUWIL"],"words":["AMBER","ANDOMAL","EDVIN","ERAK","HALLASHOLM","INGVAR","JESPER","KARINA","KLOOF","LIMMAT","LYDIA","MANGLER","MAST","MIKKEL","NIGHTWOLF","OAR","OBERJARL","ORVIK","RAVEN","SEA","SHARKS","SKANDIA","SKIRL","SOCORRO","STEFAN","STIG","THORN","TURSGUD","WULF","ZAVAC"],"at":{"HALLASHOLM":[9,12,9,3],"NIGHTWOLF":[8,2,8,10],"OBERJARL":[7,12,0,5],"SKANDIA":[6,9,6,3],"ANDOMAL":[10,13,4,13],"MANGLER":[4,2,4,8],"INGVAR":[12,1,7,1],"TURSGUD":[4,0,10,0],"STEFAN":[3,1,3,6],"KARINA":[2,8,2,3],"SOCORRO":[0,12,0,6],"MIKKEL":[7,4,7,9],"LYDIA":[9,2,13,6],"JESPER":[3,8,3,13],"LIMMAT":[5,2,5,7],"KLOOF":[11,9,11,5],"ZAVAC":[12,12,12,8],"RAVEN":[10,7,10,11],"EDVIN":[12,4,12,0],"THORN":[13,4,13,0],"WULF":[13,11,13,8],"STIG":[1,5,1,2],"SHARKS":[1,13,1,8],"ORVIK":[2,13,2,9],"OAR":[6,2,6,0],"ERAK":[5,9,8,12],"SKIRL":[0,4,0,0],"SEA":[13,5,11,3],"AMBER":[6,12,2,12],"MAST":[8,11,5,8]},"message":"NOW FEED THE DOG BEFORE SHE EATS THE SAIL"},"cd":{"grid":[[0,0,0,10,23,6,18,11,7,8,19,0,0],[0,1,0,0,0,0,0,0,0,0,16,0,0],[0,8,0,0,0,15,23,22,22,24,19,0,0],[0,23,0,0,0,7,0,0,0,0,6,0,0],[0,10,23,15,1,24,19,0,2,0,20,0,0],[0,4,0,12,0,19,0,0,17,0,0,0,0],[0,0,6,3,17,16,1,23,7,16,0,0,0],[0,23,0,8,0,10,0,0,21,0,0,0,0],[14,8,7,22,5,19,0,0,19,0,4,0,0],[0,10,0,0,0,0,14,23,8,3,16,0,0],[15,13,23,22,3,12,0,0,0,0,7,0,0],[0,19,0,0,0,0,0,0,0,0,11,3,9],[0,8,23,16,5,19,8,0,23,9,19,0,0]],"key":["T","Q","O","K","G","M","I","R","X","C","F","W","H","B","S","N","U","P","E","Y","V","D","A","L"],"given":[8,12]},"cw":{"grid":["..........Z......","......T...A.EDVIN","S.KIKORI..V.B..T.","HAL.U.O.SHADOW.O.","I.O.R.B.V.C.N.A..","G.O.O.A.E...Y.R..","E.F.KEREN.B...I..","R...U...G.E...S..","U...MALKALLAM.A..","....A.Y.L.L...K..","...B..D..TEMUJAI.",".WOLFWIND.R......","...A..A...O....T.","...Z.S.CROPPER.H.","...ERAK...H....O.",".....X....O....R.","GEORGE..TENNYSON."],"nums":[[0,10,1],[1,6,2],[1,12,3],[1,15,4],[2,0,5],[2,2,6],[2,4,7],[3,0,8],[3,8,9],[4,14,10],[6,4,11],[6,10,12],[8,4,13],[8,6,14],[10,3,15],[10,9,16],[11,1,17],[12,15,18],[13,5,19],[13,7,20],[14,3,21],[16,0,22],[16,8,23]],"across":[[3,"The Herons' cook, healer and knitter","EDVIN"],[6,"Nihon-Ja's woodcutters","KIKORI"],[8,"He built the Heron","HAL"],[9,"Will's first dog, and her name suits a Ranger","SHADOW"],[11,"Traitor knight at Castle Macindaw","KEREN"],[13,"The 'sorcerer' of Grimsdell, really a healer","MALKALLAM"],[16,"Riders from the Eastern Steppes","TEMUJAI"],[17,"Erak's ship","WOLFWIND"],[20,"Crowley's horse","CROPPER"],[21,"Oberjarl who was once held for ransom","ERAK"],[22,"Will's wardmate who became a scribe","GEORGE"],[23,"Leader of the Outsiders","TENNYSON"]],"down":[[1,"Pirate who stole the Andomal","ZAVAC"],[2,"Gentle giant of Grimsdell Forest","TROBAR"],[3,"Dog with one brown eye and one blue","EBONY"],[4,"Capital of Nihon-Ja","ITO"],[5,"Emperor of Nihon-Ja","SHIGERU"],[6,"Ship dog named after her own bark","KLOOF"],[7,"Horace's name in Nihon-Ja","KUROKUMA"],[9,"Erak's second in command, later a skirl himself","SVENGAL"],[10,"Lord who rebelled against the Emperor","ARISAKA"],[12,"Tug's first, much grander name","BELLEROPHON"],[14,"The Herons' only girl, from Limmat","LYDIA"],[15,"Gilan's mare, named for the white stripe on her face","BLAZE"],[18,"The Herons' one-handed battle leader","THORN"],[19,"Knife whose name began as 'sea axe'","SAXE"]]},"wl":[{"start":"WILL","steps":[["HILL","Smaller than a mountain"],["HALL","Where a baron holds his feasts"]],"end":"HALT"},{"start":"TUG","steps":[["BUG","A small crawling creature"],["BOG","Wet ground that swallows boots"]],"end":"BOW"},{"start":"CAMP","steps":[["CAME","Arrived"],["FAME","What a hero wins"],["FARE","The price of a ferry ride"]],"end":"FIRE"},{"start":"THORN","steps":[["SHORN","Like a sheep without its wool"],["SHORE","Where the sea meets the land"],["SHARE","Split something fairly"]],"end":"SHARK"},{"start":"SWORD","steps":[["SWORE","Made a solemn promise"],["SCORE","Points in a contest"],["STORE","Put away for the winter"]],"end":"STONE"}]};
+const $=s=>document.querySelector(s),svg=(w,h,body,max)=>`<svg viewBox="-.5 -.5 ${w+1} ${h+1}" style="max-width:${max}px" role="img" aria-label="puzzle">${body}</svg>`;
+const T=(x,y,s,size,o='')=>`<text x="${x}" y="${y}" font-size="${size}" ${o}>${s}</text>`;
+const blanks=t=>`<div class="blanks">${t.split(' ').map(w=>`<span>${'<i></i>'.repeat(w.length)}</span>`).join('')}</div>`;
+const li=a=>a.map(x=>`<li>${x}</li>`).join('');
+const sentence=t=>t[0]+t.slice(1).toLowerCase();
+
+function search(p,sol,max){
+  const n=p.grid.length,cov=new Set;let b='';
+  for(const w in p.at){const[r,c,R,C]=p.at[w],k=Math.max(Math.abs(R-r),Math.abs(C-c));
+    for(let i=0;i<=k;i++)cov.add((r+(R-r)/k*i)+','+(c+(C-c)/k*i));
+    if(sol)b+=`<line x1="${c*10+5}" y1="${r*10+5}" x2="${C*10+5}" y2="${R*10+5}" stroke="#cbd6b6" stroke-width="7" stroke-linecap="round"/>`}
+  p.grid.forEach((l,r)=>[...l].forEach((ch,c)=>{const left=sol&&!cov.has(r+','+c);
+    b+=T(c*10+5,r*10+7.5,ch,left?8.6:7.2,left?'font-weight="700" text-decoration="underline"':sol?'style="fill:#5d6656"':'')}));
+  return svg(n*10,n*10,`<rect width="${n*10}" height="${n*10}" fill="none" stroke="#161a12" stroke-width=".5"/>`+b,max)}
+
+function cross(grid,nums,sol,max){let b='';
+  grid.forEach((l,r)=>[...l].forEach((ch,c)=>{if(ch=='.')return;
+    b+=`<rect x="${c*10}" y="${r*10}" width="10" height="10" fill="#fff" stroke="#161a12" stroke-width=".55"/>`+(sol?T(c*10+5,r*10+7.8,ch,7.5):'')}));
+  (sol?[]:nums).forEach(([r,c,n])=>b+=T(c*10+.8,r*10+3.6,n,3.5,'style="text-anchor:start"'));
+  return svg(grid[0].length*10,grid.length*10,b,max)}
+
+function code(p,sol,max){const W=p.grid[0].length,H=p.grid.length;let b=`<rect width="${W*10}" height="${H*10}" fill="#28331f"/>`;
+  p.grid.forEach((l,r)=>l.forEach((n,c)=>{if(!n)return;
+    b+=`<rect x="${c*10}" y="${r*10}" width="10" height="10" fill="#fff" stroke="#161a12" stroke-width=".55"/>`;
+    b+=sol?T(c*10+5,r*10+7.8,p.key[n-1],7.5):T(c*10+.9,r*10+3.7,n,3.6,'style="text-anchor:start"')+(p.given.includes(n)?T(c*10+5.5,r*10+8.7,p.key[n-1],6.6,'font-weight="700"'):'')}));
+  return svg(W*10,H*10,b,max)}
+const codekey=(p,all)=>`<div class="key">${p.key.map((k,i)=>`<div>${i+1}<b>${all||p.given.includes(i+1)?k:''}</b></div>`).join('')}</div>`;
+
+function knight(p,sol,max){let b='';const P=p.path;
+  p.grid.forEach((l,r)=>[...l].forEach((ch,c)=>{
+    b+=`<rect x="${c*10}" y="${r*10}" width="10" height="10" fill="${(r+c)%2?'#dfe5d2':'#fff'}" stroke="#161a12" stroke-width=".3"/>`}));
+  p.grid.forEach((l,r)=>[...l].forEach((ch,c)=>{const i=P.findIndex(q=>q[0]==r&&q[1]==c);
+    b+=(sol?T(c*10+6.4,r*10+8.6,ch,4.6)+T(c*10+.8,r*10+4.4,i+1,4,'font-weight="700" style="text-anchor:start"'):T(c*10+5,r*10+7,ch,5.8))}));
+  if(!sol)b+='<circle cx="5" cy="5" r="4.2" fill="none" stroke="#161a12" stroke-width=".6"/>';
+  return svg(60,60,b,max)}
+
+// pigpen: each letter is the walls of its place in the grid (x,y in 0..10)
+function pig(ch){const i=ch.charCodeAt(0)-65;let d='',dot='';
+  if(i<18){const k=i%9,r=k/3|0,c=k%3;if(c)d+='M0 0V10';if(c<2)d+='M10 0V10';if(r)d+='M0 0H10';if(r<2)d+='M0 10H10';if(i>8)dot='<circle cx="5" cy="5" r="1.3"/>'}
+  else{const k=(i-18)%4;d=['M0 0L5 9L10 0','M0 0L9 5L0 10','M10 0L1 5L10 10','M0 10L5 1L10 10'][k];
+    if(i>21)dot=`<circle cx="${[5,3,7,5][k]}" cy="${[3,5,5,7][k]}" r="1.3"/>`}
+  return`<path d="${d}" fill="none" stroke="#161a12" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>${dot}`}
+function pigkey(){let b='';
+  [0,9].forEach((s,g)=>{const X=g*46;b+=`<path d="M${X+12} 0V36M${X+24} 0V36M${X} 12H${X+36}M${X} 24H${X+36}" stroke="#161a12" stroke-width=".8"/>`;
+    for(let k=0;k<9;k++){const x=X+k%3*12+6,y=(k/3|0)*12+6;b+=T(x,y+(g?1.4:2.4),String.fromCharCode(65+s+k),6.5);if(g)b+=`<circle cx="${x}" cy="${y+3.6}" r=".9"/>`}});
+  [18,22].forEach((s,g)=>{const X=92+g*46;b+=`<path d="M${X} 0L${X+36} 36M${X+36} 0L${X} 36" stroke="#161a12" stroke-width=".8"/>`;
+    [[18,7],[7,18],[29,18],[18,29]].forEach(([x,y],k)=>{b+=T(X+x,y+2.2,String.fromCharCode(65+s+k),6.5);
+      if(g)b+=`<circle cx="${X+[18,13,23,18][k]}" cy="${[12,18,18,24][k]}" r=".9"/>`})});
+  return svg(174,36,b,560)}
+function pigmsg(t){return`<div class="blanks" style="gap:22px 30px;margin-top:26px">${t.split(' ').map(w=>`<svg viewBox="-1 -1 ${w.length*15-3} 27" style="width:${(w.length*15-3)*2.35}px;max-width:100%;margin:0" role="img" aria-label="symbols">${[...w].map((c,i)=>`<g transform="translate(${i*15} 0)">${pig(c)}<path d="M0 25H10" stroke="#161a12" stroke-width=".7"/></g>`).join('')}</svg>`).join('')}</div>`}
+
+// scytale, all in millimetres: n letters a turn, 12 mm apart, on a 14 mm strip
+function scytale(p){const w=14,pitch=12,per=14,L=130;let b='';
+  for(let s=0;s<3;s++){const a=p.strip.slice(s*per,s*per+per),x=s*17;
+    b+=`<rect x="${x}" y="0" width="${w}" height="${a.length*pitch}" fill="#fff" stroke="#161a12" stroke-width=".3"/>`;
+    if(s<2)b+=`<path d="M${x} ${a.length*pitch}v9h${w}v-9" fill="#dfe5d2" stroke="#161a12" stroke-width=".3"/>`+T(x+7,a.length*pitch+5.6,'glue '+(s+2)+' here',2.9);
+    [...a].forEach((c,i)=>b+=T(x+7,i*pitch+8.4,c,8));b+=T(x+1,3.2,s+1,2.8,'style="text-anchor:start;fill:#5d6656"')}
+  let y=0;[['A',4],['B',p.turn]].forEach(([name,n])=>{const C=Math.hypot(n*pitch,w),sin=w/C,adv=w/Math.sqrt(1-sin*sin),X=52;
+    b+=`<rect x="${X}" y="${y}" width="${L-2}" height="${C}" fill="#fff" stroke="#161a12" stroke-width=".3"/><path d="M${X} ${y+C}v10h${L-2}v-10" fill="#dfe5d2" stroke="#161a12" stroke-width=".3"/>`;
+    b+=T(X+64,y+C+6.5,`glue under the top edge of stick ${name}`,4);
+    for(let i=0;i*adv+2+adv<L-2;i++)b+=`<path d="M${X+2+i*adv} ${y}l${adv} ${C}" stroke="#a9b09f" stroke-width=".3"/>`;
+    b+=T(X+6+adv*.55,y+C-3,name,7,'font-weight="700"');y+=C+16});
+  return svg(180,178,b,680)}
+
+const lad=(a,sol)=>`<ol>${[[a.start,'',1],...a.steps.map(s=>[...s,0]),[a.end,'',1]].map(([w,c,e])=>`<li class="${e?'end':''}"><s>${[...w].map(x=>`<i>${e||sol?x:''}</i>`).join('')}</s>${c}</li>`).join('')}</ol>`;
+const bylen=p=>{const g={};p.words.forEach(w=>(g[w.length]??=[]).push(w));return`<div class="bylen">${Object.entries(g).map(([n,a])=>`<div><b>${n} letters</b>${a.join('<br>')}</div>`).join('')}</div>`};
+const cl=(h,a)=>`<div><h3>${h}</h3><ol>${a.map(([n,c,w])=>`<li><b>${n}</b>${c} (${w.length})</li>`).join('')}</ol></div>`;
+
+const ls=D.lg,P=[
+ ['Word search: friends and enemies',`<p>Find all the names. They run in any direction, backwards and diagonally too. Then read the letters nobody crossed out, row by row: they are an order from Halt.</p>`+search(D.ws1,0,590)+`<ul class="words">${li(D.ws1.words)}</ul>`+blanks(D.ws1.message),()=>search(D.ws1,1,330)+`<p>${sentence(D.ws1.message).replace('cabin then','cabin, then')}.</p>`],
+ ['Word search: aboard the Heron',`<p>This time you are with the Brotherband. The leftover letters, read row by row, are an order from Thorn.</p>`+search(D.ws2,0,590)+`<ul class="words">${li(D.ws2.words)}</ul>`+blanks(D.ws2.message),()=>search(D.ws2,1,330)+`<p>${sentence(D.ws2.message)}.</p>`],
+ ['Crossword',`<p>From Araluen to Nihon-Ja, with a few answers from the Brotherband books.</p>`+cross(D.cw.grid,D.cw.nums,0,545)+`<div class="clues">${cl('Across',D.cw.across)}${cl('Down',D.cw.down)}</div>`,()=>cross(D.cw.grid,[],1,330)],
+ ['Codeword',`<p>A crossword with no clues. Every number stands for one letter, the same one everywhere. Two letters are filled in to start you off. The answers are ordinary English words that a Ranger would use.</p>`+code(D.cd,0,580)+codekey(D.cd)+`<p class="alpha">ABCDEFGHIJKLMNOPQRSTUVWXYZ</p><p>Cross off each letter when you have placed it. ${26-D.cd.key.length==2?'Two letters are':'Some letters are'} never used.</p>`,()=>code(D.cd,1,330)],
+ ['Kriss-kross',`<p>You have all the places and an empty map to fit them into. There is only one way to do it. Start with a length that has only one word.</p>`+cross(D.kk.grid,[],0,580)+bylen(D.kk),()=>cross(D.kk.grid,[],1,330)],
+ ['Knight’s path',`<p>Sir Horace’s turn. Start on the circled letter and move like a chess knight: two squares one way, then one to the side. Visit every square exactly once and the letters spell a saying about Rangers.</p>`+knight(D.kn,0,600)+blanks(D.kn.text),()=>knight(D.kn,1,330)+`<p>${sentence(D.kn.text).replace('rangers','Rangers')}.</p>`],
+ ['Scytale',`<p>Crowley has sent an order on a strip of paper. It only makes sense wound round the right stick. Cut out the three strips and glue them into one. Cut out both sticks and roll each into a tube, lines outside. Lay the strip’s top end at the left end of a tube and wind it down and around along the lines, edge to edge. Then read across, from each turn to the next, and roll the tube on for the next line.</p>`+scytale(D.sc)+blanks(D.sc.text),()=>`<p>Stick B, with five letters to a turn. Without a stick, read every fifth letter.</p><p>${sentence(D.sc.text).replace('dawn bring','dawn. Bring').replace('rope and','rope, and')}.</p>`],
+ ['Pigpen report',`<p>Each letter is drawn as the walls around it in the key, with a dot if it has one. What did the scout see?</p>`+pigkey()+pigmsg(D.pp.text)+`<p style="margin-top:34px">Now write a report of your own:</p>${'<div style="height:52px;border-bottom:1.5px solid #a9b09f"></div>'.repeat(4)}`,()=>`<p>${sentence(D.pp.text).replace('genovesan','Genovesan').replace('outsiders','Outsiders').replace('assassins watch','assassins. Watch').replace('halt','Halt')}.</p>`],
+ ['Word ladders',`<p>Change one letter at each step, keep the others where they are, and get from the top word to the bottom one. Each step has a clue.</p><div class="lad">${D.wl.map(a=>lad(a)).join('')}</div>`,()=>D.wl.map(a=>`<p>${[a.start,...a.steps.map(s=>s[0]),a.end].join(', ')}</p>`).join('')],
+ ['Five tents at the Gathering',`<p>Five Rangers, one of them retired, camped in a row, with tent 1 nearest the river and tent 5 furthest away. Each ate a different supper and each lost a different thing. Who slept where, what did he eat and what did he lose? You will need to know your horses.</p><ol class="hints">${li(ls.clues)}</ol><div class="opts"><ul>${li(['<b>Rangers</b>',...ls.rangers])}</ul><ul>${li(['<b>Suppers</b>',...ls.suppers])}</ul><ul>${li(['<b>Lost things</b>',...ls.lost])}</ul></div><table><tr><th>Tent</th><th style="width:28%">Ranger</th><th style="width:31%">Supper</th><th style="width:31%">Lost</th></tr>${[1,2,3,4,5].map(n=>`<tr><td>${n}</td><td></td><td></td><td></td></tr>`).join('')}</table>`,()=>`<table><tr><th>Tent</th><th>Ranger</th><th>Supper</th><th>Lost</th></tr>${ls.answer.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table>`]];
+$('#main').innerHTML=P.map(([t,b],i)=>`<article class="sheet" id="p${i+1}"><h2>${t}</h2><button aria-label="Print ${t}">Print</button>${b}</article>`).join('')
+ +`<article class="sheet sol" id="solutions"><h2>Solutions</h2><div class="grid2">${P.map(([t,,s])=>`<section><h3>${t}</h3>${s()}</section>`).join('')}</div></article>`;
+$('#toc').innerHTML=P.map(([t],i)=>`<li><a href="#p${i+1}">${t}</a></li>`).join('');
+const B=document.body.classList;
+addEventListener('afterprint',()=>{B.remove('psol','one');$('.this')?.classList.remove('this')});
+$('#pp').onclick=()=>print();
+$('#ps').onclick=()=>{B.add('psol');print()};
+$('#ss').onclick=e=>{const on=B.toggle('show');e.target.textContent=on?'Hide solutions':'Show solutions';e.target.setAttribute('aria-expanded',on);if(on)$('#solutions').scrollIntoView()};
+document.querySelectorAll('.sheet button').forEach(b=>b.onclick=()=>{b.parentNode.classList.add('this');B.add('one');print()});
+</script>
+</body>
+</html>
