@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why the winter sun is low</title>
+<meta name="description" content="A 3D animation of Earth's spin, orbit, tilt and slow wobble, showing why the Sun stands low in winter in Czechia and what the seasons mean for life at the equator, the tropics, the poles and in the south.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0c1020;--panel:#151a2e;--panel2:#1d2440;--ink:#eef0f8;--mute:#a9b0c8;--sun:#ffc53d;--sun2:#ff8a3d;--cold:#7cc4ff;--line:#2c3458}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:max(3vw,14px)}
+header.wrap{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;padding-block:22px 14px}
+h1{font:700 clamp(28px,5vw,48px)/1.05 Fraunces,Georgia,serif;margin:0}
+h1 em{font-style:normal;color:var(--sun)}
+header p{margin:6px 0 0;max-width:62ch;color:var(--mute)}
+h2{font:700 clamp(22px,3vw,30px)/1.15 Fraunces,Georgia,serif;margin:0 0 10px}
+h3{font-size:17px;margin:0 0 4px}
+button{font:600 15px/1 Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:2px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;touch-action:manipulation}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lang button{min-width:48px}
+.tabs{margin-bottom:10px}
+.stage{position:relative;height:clamp(330px,62vh,640px);border-radius:16px;overflow:hidden;background:#05070f;border:1px solid var(--line)}
+.stage canvas{display:block;width:100%;height:100%;touch-action:none}
+.labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lbl{position:absolute;left:0;top:0;transform:translate(-50%,-50%);white-space:nowrap;font:600 12px/1.2 Inter,sans-serif;color:#fff;text-shadow:0 1px 3px #000,0 0 8px #000;padding:2px 4px}
+.lbl.sun{color:var(--sun)}.lbl.cold{color:var(--cold)}.lbl.dim{color:var(--mute);font-weight:400}.lbl.big{font-size:15px}
+.cap{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(8,10,22,.78);backdrop-filter:blur(4px);border-radius:10px;padding:8px 12px;font-size:14px;line-height:1.4;pointer-events:none}
+.cap b{color:var(--sun)}
+.hint{position:absolute;top:10px;right:10px;font-size:12px;color:var(--mute);background:rgba(8,10,22,.6);padding:4px 8px;border-radius:8px;pointer-events:none}
+.stagebtns{position:absolute;top:10px;left:10px}
+.stagebtns button{min-height:38px;font-size:13px;background:rgba(29,36,64,.85)}
+.controls{display:grid;gap:12px;margin-top:12px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+@media(max-width:860px){.controls{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.slider label{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--mute)}
+.slider label b{color:var(--ink);font-size:16px}
+input[type=range]{width:100%;height:44px;accent-color:var(--sun);margin:0}
+.chips button{min-height:40px;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:var(--panel2);border-radius:10px;padding:8px 10px}
+.stat small{display:block;color:var(--mute);font-size:12px;line-height:1.3}
+.stat b{font-size:22px;line-height:1.2}
+.stat i{display:block;font-style:normal;font-size:12px;color:var(--mute)}
+.beam{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;align-items:center;margin-top:10px}
+.beam svg{width:150px;height:96px;background:#0a0e1d;border-radius:8px}
+.beam p{margin:0;font-size:13px;color:var(--mute)}
+.hide{display:none!important}
+section.wrap{padding-block:26px}
+.prose{max-width:70ch}
+.prose p{margin:0 0 12px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.motion h3 span{color:var(--sun)}
+.motion p,.life p{margin:0;font-size:15px;color:#d3d7e6}
+.motion button{margin-top:10px;min-height:38px;font-size:13px}
+.life{cursor:pointer}
+.life[aria-current=true]{border-color:var(--sun);box-shadow:0 0 0 1px var(--sun)}
+.life .lat{font-size:13px;color:var(--sun);font-weight:600}
+.big3{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:8px}
+.big3 .card b{color:var(--sun)}
+footer{color:var(--mute);font-size:13px;padding-block:20px 40px}
+a{color:var(--cold)}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div>
+    <h1 data-t="title"></h1>
+    <p data-t="lead"></p>
+  </div>
+  <div class="row lang">
+    <button id="l-cs" aria-pressed="false">CZ</button>
+    <button id="l-en" aria-pressed="false">EN</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="row tabs" role="group">
+    <button id="t-orbit" data-t="tabOrbit" aria-pressed="true"></button>
+    <button id="t-sky" data-t="tabSky" aria-pressed="false"></button>
+    <button id="t-wobble" data-t="tabWobble" aria-pressed="false"></button>
+  </div>
+  <div class="stage" id="stage">
+    <canvas id="c"></canvas>
+    <div class="labels" id="labels"></div>
+    <div class="stagebtns row" id="orbitbtns"><button id="zoom" data-t="zoomIn"></button></div>
+    <div class="hint" data-t="hint"></div>
+    <div class="cap" id="cap"></div>
+  </div>
+
+  <div class="controls" id="ctl-main">
+    <div class="card" style="display:grid;gap:6px">
+      <div class="slider">
+        <label for="day"><span data-t="date"></span><b id="dayv"></b></label>
+        <input type="range" id="day" min="0" max="364" step="1">
+      </div>
+      <div class="row">
+        <button id="d-dec" data-t="qDec"></button>
+        <button id="d-mar" data-t="qMar"></button>
+        <button id="d-jun" data-t="qJun"></button>
+        <button id="d-sep" data-t="qSep"></button>
+        <button id="d-now" data-t="qNow"></button>
+      </div>
+      <div class="slider">
+        <label for="hour"><span data-t="time"></span><b id="hourv"></b></label>
+        <input type="range" id="hour" min="0" max="24" step="0.25">
+      </div>
+      <div class="row">
+        <button id="p-day" aria-pressed="false" data-t="playDay"></button>
+        <button id="p-year" aria-pressed="false" data-t="playYear"></button>
+      </div>
+      <div style="margin-top:6px;font-size:14px;color:var(--mute)" data-t="place"></div>
+      <div class="row chips" id="chips"></div>
+    </div>
+    <div class="card">
+      <div class="stats">
+        <div class="stat"><small data-t="sNoon"></small><b id="s-noon"></b><i id="s-noon2"></i></div>
+        <div class="stat"><small data-t="sDay"></small><b id="s-day"></b><i id="s-day2"></i></div>
+        <div class="stat"><small data-t="sEnergy"></small><b id="s-en"></b><i id="s-en2"></i></div>
+        <div class="stat"><small data-t="sShadow"></small><b id="s-sh"></b><i id="s-sh2"></i></div>
+      </div>
+      <div class="beam">
+        <svg id="beam" viewBox="0 0 150 96" aria-hidden="true"></svg>
+        <p id="beamtxt"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls hide" id="ctl-wobble">
+    <div class="card" style="display:grid;gap:6px">
+      <div class="slider">
+        <label for="yr"><span data-t="year"></span><b id="yrv"></b></label>
+        <input type="range" id="yr" min="-15000" max="15000" step="50" value="0">
+      </div>
+      <div class="row">
+        <button id="p-wob" aria-pressed="false" data-t="playWob"></button>
+        <button id="y-now" data-t="yNow"></button>
+        <button id="y-thu" data-t="yThuban"></button>
+        <button id="y-vega" data-t="yVega"></button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="stats">
+        <div class="stat"><small data-t="wTilt"></small><b id="w-tilt"></b><i data-t="wTilt2"></i></div>
+        <div class="stat"><small data-t="wStar"></small><b id="w-star"></b><i data-t="wStar2"></i></div>
+        <div class="stat"><small data-t="wPeri"></small><b id="w-peri"></b><i id="w-peri2"></i></div>
+        <div class="stat"><small data-t="wCycle"></small><b>25 772</b><i data-t="wCycle2"></i></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<section class="wrap">
+  <div class="prose">
+    <h2 data-t="h1"></h2>
+    <div data-t="p1"></div>
+    <h2 data-t="h2"></h2>
+    <div data-t="p2"></div>
+    <h2 data-t="h3"></h2>
+    <div data-t="p3"></div>
+  </div>
+  <div class="big3" id="big3"></div>
+</section>
+
+<section class="wrap">
+  <h2 data-t="hMoves"></h2>
+  <p class="prose" data-t="pMoves"></p>
+  <div class="grid3" id="moves"></div>
+</section>
+
+<section class="wrap">
+  <h2 data-t="hLife"></h2>
+  <p class="prose" data-t="pLife"></p>
+  <div class="grid3" id="life"></div>
+</section>
+
+<footer class="wrap" data-t="foot"></footer>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+
+/* ---------- text ---------- */
+const T={
+en:{
+title:'Why the <em>winter sun</em> is low',
+lead:'Spin, orbit, tilt and the slow wobble of Earth in 3D, and what they mean for us in Czechia and for life everywhere else.',
+tabOrbit:'Around the Sun',tabSky:'Our sky',tabWobble:'The slow wobble',
+zoomIn:'Fly to Earth',zoomOut:'Whole orbit',hint:'drag to turn · pinch to zoom',
+date:'Date',time:'Sun time',qDec:'21 Dec',qMar:'20 Mar',qJun:'21 Jun',qSep:'23 Sep',qNow:'Today',
+playDay:'▶ Play a day',playYear:'▶ Play a year',stop:'■ Stop',place:'Place',
+sNoon:'Sun at noon',sDay:'Daylight',sEnergy:'Sunshine in a day',sShadow:'Noon shadow of a 1 m stick',
+year:'Year',playWob:'▶ Play 26 000 years',yNow:'Now',yThuban:'Pyramids',yVega:'Vega era',
+wTilt:'Tilt of the axis',wTilt2:'swings 22.1°–24.5° every 41 000 years',wStar:'North pole points to',wStar2:'the axis draws a circle in the sky',
+wPeri:'Closest to the Sun',wCycle:'Years for one wobble',wCycle2:'like a spinning top, only slower',
+h1:'It is not the distance',
+p1:'<p>Earth goes round the Sun on an almost perfect circle. We are actually <b>closest to the Sun in early January</b> (147 million km) and farthest in early July (152 million km). That difference is about 3&nbsp;%, far too small to make winter. And when it is winter in Czechia, it is summer in Australia, at the very same distance.</p>',
+h2:'The tilt that keeps pointing the same way',
+p2:'<p>Earth spins around an axis that is tilted <b>23.4°</b> from upright compared with its path around the Sun. During the year the axis keeps pointing at the same spot in the sky, close to the Pole Star. So in June the northern half leans towards the Sun, and in December, on the other side of the orbit, it leans away.</p><p>At noon in Czechia (50° north) the Sun stands <b>90° − 50° ± 23.4°</b> above the horizon: about <b>63°</b> on 21 June, <b>40°</b> at the equinoxes in March and September, and only about <b>16.5°</b> on 21 December.</p>',
+h3:'Why a low sun is a cold sun',
+p3:'<p>Three things add up:</p>',
+big:[['Spread out','The same beam of sunlight lands on a bigger patch of ground. At 16.5° it is spread over <b>3.5×</b> the area it would cover from straight above, at 63° only 1.1×.'],['Through more air','A low sun shines through a much longer layer of air, which scatters and soaks up more of the light. That is why it looks weaker and redder.'],['Short days','In Prague the December day lasts about <b>8 hours</b>, the June day over <b>16</b>. Together, a December day brings about a <b>sixth</b> of the sunshine of a June day.']],
+hMoves:'All the ways Earth moves',
+pMoves:'The first three make days and seasons. The others are slow: they change the seasons over thousands of years and set the rhythm of the ice ages.',
+moves:[
+['Spin','1 day','Earth turns once around its axis, west to east, so the Sun seems to rise in the east. Against the stars a turn takes 23 h 56 min; from noon to noon 24 h, because Earth moves a bit along its orbit meanwhile. The ground at the equator moves at 1 670 km/h, in Czechia at about 1 070 km/h.','day'],
+['Orbit','1 year','Earth goes round the Sun in 365.25 days at about 30 km every second, some 940 million km per lap. The quarter day is why we have leap years.','year'],
+['Tilt','23.4°','The axis is tilted and keeps pointing the same way all year. This, not the distance, gives us seasons.','tilt'],
+['Wobble (precession)','25 772 years','Like a spinning top, the axis slowly draws a circle on the sky. The Moon and the Sun pull on the bulge around Earth\'s equator. Today the axis points at the Pole Star; around the year 14 000 it will point near Vega.','wob'],
+['Nodding (nutation)','18.6 years','A tiny nod on top of the wobble, a few thousandths of a degree, following how the Moon\'s orbit is tilted.',null],
+['Changing tilt','41 000 years','The tilt itself swings between about 22.1° and 24.5°. More tilt means hotter summers and colder winters. Now it is 23.44° and slowly getting smaller. Our big Moon keeps it steady; Mars has no such moon and its tilt swings much more.','wob'],
+['Orbit shape','100 000 years','The orbit stretches from almost a circle to a slightly longer oval and back, pulled by Jupiter and the other planets.',null],
+['Closest day drifts','about 21 000 years','The wobble and the slow turning of the oval move the day when we are closest to the Sun through the calendar, about one day every 58 years. 11 000 years ago it fell in northern summer.','wob'],
+['And the ride with the Sun','230 million years','The Sun carries Earth around the centre of our galaxy, the Milky Way, at about 230 km per second. One lap takes about 230 million years.',null]],
+hLife:'What it means for life, place by place',
+pLife:'Pick a place (or tap a card) and the animation and the numbers above switch to it.',
+life:{
+eq:['Equator','0°','The Sun is high all year and the day lasts about 12 hours, every day. There is no cold season, only wet and dry ones. Rainforests grow, flower and fruit all year round, and animals don\'t need to hibernate or fly away. Twice a year, in March and September, the noon Sun stands straight overhead.'],
+tr:['Tropic of Cancer','23.4° N','The northernmost place where the Sun can stand straight overhead, on 21 June. In Aswan in Egypt, a well once lit to the bottom that day. Winters are mild. Dry sinking air makes this belt home to big deserts, like the Sahara, where plants and animals are built for heat.'],
+cz:['Czechia','50° N','The noon Sun climbs from 16.5° to 63° and the day grows from 8 to 16 hours, so we have four clear seasons. Trees drop their leaves to survive frost, hedgehogs and bats hibernate, swallows and storks fly to Africa. Many plants use the length of the day as a calendar to know when to flower.'],
+ar:['Beyond the Arctic Circle','69.6° N (Tromsø)','From late November to mid January the Sun does not rise at all (polar night); from late May to late July it does not set (midnight sun). Summer is short but bright round the clock, so the tundra flowers fast. Reindeer change diet and coat with the seasons; people use bright lamps against winter tiredness.'],
+np:['North Pole','90° N','One day and one night a year, each about six months long. In summer the Sun circles the sky at the same height all day, never higher than 23.4°. The sea is frozen over; in June the pole gets more sunshine in a day than the equator, yet most of it bounces off the white ice.'],
+sy:['Southern half (Sydney)','33.9° S','The seasons are turned around: Christmas is in summer and July is winter. At noon the Sun is in the north, not the south. Southern summer falls when Earth is closest to the Sun, but the big southern oceans soak up the extra heat, so it is not hotter than the northern one.']},
+places:{eq:'Equator',tr:'Tropic',cz:'Czechia',ar:'Tromsø',np:'North Pole',sy:'Sydney'},
+foot:'Sizes and distances in the 3D views are not to scale: the real Sun is 109 times wider than Earth and 11 700 Earth-widths away. Sun heights and day lengths are calculated for each place (sunrise and sunset include the bending of light by the air). Sunshine is measured above the air. Earth map: three.js example texture.',
+capEq:'Around the equinox neither half leans towards the Sun, so day and night are about 12 hours long everywhere.',
+capWinterN:'The northern half leans <b>away</b> from the Sun. Sunlight reaches Czechia at a low angle and nights are longer than days. South of the equator it is summer.',
+capSummerN:'The northern half leans <b>towards</b> the Sun. In Czechia the noon Sun is high and the days are long. South of the equator it is winter.',
+dist:'Distance to the Sun',mkm:'million km',
+closest:'closest, ~3 Jan',farthest:'farthest, ~4 Jul',polaris:'to the Pole Star',sun:'Sun',earth:'Earth',overhead:'Sun overhead',you:'you',
+sol1:'21 Dec',sol2:'21 Jun',eq1:'20 Mar',eq2:'23 Sep',
+skyCap:(p,alt,dir)=>alt>0?`<b>${p}</b>: the Sun is ${alt}° above the horizon, in the ${dir}.`:`<b>${p}</b>: the Sun is below the horizon.`,
+skyCap2:'Yellow: today\'s path. Orange: 21 June. Blue: 21 December.',
+dirs:['north','north-east','east','south-east','south','south-west','west','north-west'],
+N:'N',E:'E',S:'S',W:'W',zenith:'straight up',
+below:'below the horizon',polarNight:'polar night',midnightSun:'midnight sun',
+noonVs:(d)=>`${d} in Czechia`,
+energy2:'of a March day at the equator',
+kwh:'kWh/m²',sh2:'no shadow at noon',sh3:'long winter shadow',
+beam:(x)=>x?`The same beam covers <b>${x}×</b> the ground it would cover from straight above.`:'No sunlight reaches the ground now.',
+wobCap:(y,s)=>`Year <b>${y}</b>. The axis keeps its tilt but slowly turns, once every 25 772 years. North points to: <b>${s}</b>.`,
+noStar:'no bright star',
+periNote:(w)=>w==='c'?'northern winter is at the closest point':w==='f'?'northern winter is at the farthest point':'in between',
+ad:(y)=>`AD ${y}`,bc:(y)=>`${y} BC`,
+stars:{pol:'Pole Star',vega:'Vega',thu:'Thuban'},
+show:'Show it',upright:'upright to the orbit'
+},
+cs:{
+title:'Proč je <em>zimní slunce</em> nízko',
+lead:'Otáčení, oběh, sklon i pomalé kývání Země ve 3D, a co znamenají pro nás v Česku i pro život všude jinde.',
+tabOrbit:'Kolem Slunce',tabSky:'Naše obloha',tabWobble:'Pomalé kývání',
+zoomIn:'Letět k Zemi',zoomOut:'Celá dráha',hint:'táhni pro otočení · dvěma prsty přiblížíš',
+date:'Datum',time:'Sluneční čas',qDec:'21. 12.',qMar:'20. 3.',qJun:'21. 6.',qSep:'23. 9.',qNow:'Dnes',
+playDay:'▶ Přehrát den',playYear:'▶ Přehrát rok',stop:'■ Zastavit',place:'Místo',
+sNoon:'Slunce v poledne',sDay:'Délka dne',sEnergy:'Sluneční energie za den',sShadow:'Polední stín metrové tyče',
+year:'Rok',playWob:'▶ Přehrát 26 000 let',yNow:'Dnes',yThuban:'Pyramidy',yVega:'Éra Vegy',
+wTilt:'Sklon osy',wTilt2:'kolísá mezi 22,1° a 24,5° za 41 000 let',wStar:'Severní pól míří na',wStar2:'osa kreslí po obloze kruh',
+wPeri:'Nejblíž ke Slunci',wCycle:'Let na jedno zakývání',wCycle2:'jako káča, jen pomaleji',
+h1:'Nejde o vzdálenost',
+p1:'<p>Země obíhá Slunce po skoro dokonalé kružnici. <b>Nejblíž ke Slunci jsme začátkem ledna</b> (147 milionů km) a nejdál začátkem července (152 milionů km). Ten rozdíl jsou asi 3&nbsp;%, na zimu je to moc málo. A když je v Česku zima, je v Austrálii léto, ve stejné vzdálenosti.</p>',
+h2:'Sklon, který míří pořád stejně',
+p2:'<p>Země se točí kolem osy, která je oproti její dráze kolem Slunce skloněná o <b>23,4°</b>. Po celý rok osa míří na stejné místo na obloze, blízko Polárky. V červnu se proto severní polokoule naklání ke Slunci a v prosinci, na druhé straně dráhy, od něj.</p><p>V poledne je v Česku (50° severní šířky) Slunce <b>90° − 50° ± 23,4°</b> nad obzorem: asi <b>63°</b> 21. června, <b>40°</b> o rovnodennostech v březnu a září a jen asi <b>16,5°</b> 21. prosince.</p>',
+h3:'Proč je nízké slunce studené',
+p3:'<p>Sčítají se tři věci:</p>',
+big:[['Rozprostře se','Stejný svazek paprsků dopadne na větší kus země. Při 16,5° se rozloží na <b>3,5×</b> větší plochu, než kdyby svítil shora, při 63° jen na 1,1×.'],['Víc vzduchu','Nízké slunce svítí mnohem delší vrstvou vzduchu, která víc světla rozptýlí a pohltí. Proto vypadá slabší a červenější.'],['Krátké dny','V Praze trvá prosincový den asi <b>8 hodin</b>, červnový přes <b>16</b>. Dohromady přinese prosincový den jen asi <b>šestinu</b> slunečné energie červnového.']],
+hMoves:'Všechny pohyby Země',
+pMoves:'První tři dělají dny a roční období. Ostatní jsou pomalé: mění roční období během tisíců let a udávají rytmus dob ledových.',
+moves:[
+['Otáčení','1 den','Země se otočí jednou kolem osy, od západu na východ, proto Slunce vychází na východě. Vůči hvězdám trvá otočka 23 h 56 min, od poledne do poledne 24 h, protože se mezitím Země kus posune po dráze. Země na rovníku se pohybuje rychlostí 1 670 km/h, v Česku asi 1 070 km/h.','day'],
+['Oběh','1 rok','Země oběhne Slunce za 365,25 dne rychlostí asi 30 km za sekundu, zhruba 940 milionů km za kolo. Kvůli té čtvrtině dne máme přestupné roky.','year'],
+['Sklon','23,4°','Osa je skloněná a celý rok míří stejným směrem. Tohle, a ne vzdálenost, dělá roční období.','tilt'],
+['Kývání (precese)','25 772 let','Jako roztočená káča opisuje osa pomalu kruh po obloze. Měsíc a Slunce táhnou za vyboulení Země kolem rovníku. Dnes míří osa na Polárku, kolem roku 14 000 bude mířit blízko Vegy.','wob'],
+['Přikyvování (nutace)','18,6 roku','Drobné kývnutí navíc, pár tisícin stupně, podle toho, jak je skloněná dráha Měsíce.',null],
+['Měnící se sklon','41 000 let','I samotný sklon kolísá mezi asi 22,1° a 24,5°. Větší sklon znamená teplejší léta a studenější zimy. Teď je 23,44° a pomalu se zmenšuje. Náš velký Měsíc ho drží v klidu; Mars takový měsíc nemá a jeho sklon se mění mnohem víc.','wob'],
+['Tvar dráhy','100 000 let','Dráha se protahuje od skoro kružnice k trochu delšímu oválu a zpět, tahá za ni Jupiter a další planety.',null],
+['Den největšího přiblížení putuje','asi 21 000 let','Kývání a pomalé stáčení oválu posouvají den, kdy jsme nejblíž ke Slunci, kalendářem, asi o den za 58 let. Před 11 000 lety připadal na severní léto.','wob'],
+['A jízda se Sluncem','230 milionů let','Slunce nese Zemi kolem středu naší Galaxie, Mléčné dráhy, rychlostí asi 230 km za sekundu. Jedno kolo trvá asi 230 milionů let.',null]],
+hLife:'Co to znamená pro život, místo po místě',
+pLife:'Vyber místo (nebo klepni na kartu) a animace i čísla nahoře se přepnou.',
+life:{
+eq:['Rovník','0°','Slunce je vysoko celý rok a den trvá asi 12 hodin, každý den. Chladné období tu není, jen období dešťů a sucha. Deštné pralesy rostou, kvetou a plodí celý rok a zvířata nemusí spát zimním spánkem ani odlétat. Dvakrát za rok, v březnu a září, stojí polední Slunce přímo nad hlavou.'],
+tr:['Obratník Raka','23,4° s. š.','Nejsevernější místo, kde může Slunce stát přímo nad hlavou, 21. června. V egyptském Asuánu tehdy prý Slunce posvítilo až na dno studny. Zimy jsou mírné. Suchý klesající vzduch dělá z tohoto pásu domov velkých pouští, jako je Sahara, kde jsou rostliny i zvířata stavěné na horko.'],
+cz:['Česko','50° s. š.','Polední Slunce stoupá od 16,5° do 63° a den se prodlužuje z 8 na 16 hodin, takže máme čtyři jasná roční období. Stromy shazují listí, aby přežily mráz, ježci a netopýři spí zimním spánkem, vlaštovky a čápi odlétají do Afriky. Mnoho rostlin používá délku dne jako kalendář, aby věděly, kdy kvést.'],
+ar:['Za polárním kruhem','69,6° s. š. (Tromsø)','Od konce listopadu do poloviny ledna Slunce vůbec nevyjde (polární noc), od konce května do konce července nezapadne (půlnoční slunce). Léto je krátké, ale světlé celý den i noc, takže tundra rychle vykvete. Sobi mění potravu i srst podle ročního období, lidé svítí jasnými lampami proti zimní únavě.'],
+np:['Severní pól','90° s. š.','Jeden den a jedna noc za rok, každá asi půl roku. V létě krouží Slunce po obloze celý den ve stejné výšce, nikdy výš než 23,4°. Moře je zamrzlé; v červnu dostane pól za den víc slunečné energie než rovník, jenže většinu odrazí bílý led.'],
+sy:['Jižní polokoule (Sydney)','33,9° j. š.','Roční období jsou obráceně: Vánoce jsou v létě a červenec je zima. V poledne je Slunce na severu, ne na jihu. Jižní léto připadá na dobu, kdy je Země nejblíž Slunci, ale velké jižní oceány to teplo navíc pohltí, takže není teplejší než severní.']},
+places:{eq:'Rovník',tr:'Obratník',cz:'Česko',ar:'Tromsø',np:'Severní pól',sy:'Sydney'},
+foot:'Velikosti a vzdálenosti ve 3D nejsou ve skutečném měřítku: skutečné Slunce je 109× širší než Země a je od ní 11 700 průměrů Země. Výšky Slunce a délky dne jsou spočítané pro každé místo (východ a západ počítají s ohybem světla ve vzduchu). Sluneční energie je měřená nad vzduchem. Mapa Země: ukázková textura three.js.',
+capEq:'Kolem rovnodennosti se ke Slunci nenaklání ani jedna polokoule, takže den i noc trvají všude asi 12 hodin.',
+capWinterN:'Severní polokoule se naklání <b>od</b> Slunce. Paprsky dopadají na Česko šikmo a noci jsou delší než dny. Jižně od rovníku je léto.',
+capSummerN:'Severní polokoule se naklání <b>ke</b> Slunci. V Česku je polední Slunce vysoko a dny jsou dlouhé. Jižně od rovníku je zima.',
+dist:'Vzdálenost od Slunce',mkm:'milionů km',
+closest:'nejblíž, ~3. 1.',farthest:'nejdál, ~4. 7.',polaris:'k Polárce',sun:'Slunce',earth:'Země',overhead:'Slunce nad hlavou',you:'ty',
+sol1:'21. 12.',sol2:'21. 6.',eq1:'20. 3.',eq2:'23. 9.',
+skyCap:(p,alt,dir)=>alt>0?`<b>${p}</b>: Slunce je ${alt}° nad obzorem, na ${dir}.`:`<b>${p}</b>: Slunce je pod obzorem.`,
+skyCap2:'Žlutě: dnešní dráha. Oranžově: 21. června. Modře: 21. prosince.',
+dirs:['severu','severovýchodě','východě','jihovýchodě','jihu','jihozápadě','západě','severozápadě'],
+N:'S',E:'V',S:'J',W:'Z',zenith:'přímo nahoře',
+below:'pod obzorem',polarNight:'polární noc',midnightSun:'půlnoční slunce',
+noonVs:(d)=>`${d} v Česku`,
+energy2:'březnového dne na rovníku',
+kwh:'kWh/m²',sh2:'v poledne bez stínu',sh3:'dlouhý zimní stín',
+beam:(x)=>x?`Stejný svazek paprsků pokryje <b>${x}×</b> víc země, než kdyby svítil shora.`:'Teď na zem žádné sluneční světlo nedopadá.',
+wobCap:(y,s)=>`Rok <b>${y}</b>. Osa si drží sklon, ale pomalu se stáčí, jednou za 25 772 let. Sever míří na: <b>${s}</b>.`,
+noStar:'žádnou jasnou hvězdu',
+periNote:(w)=>w==='c'?'severní zima je v nejbližším bodě':w==='f'?'severní zima je v nejvzdálenějším bodě':'někde mezi',
+ad:(y)=>`${y} n. l.`,bc:(y)=>`${y} př. n. l.`,
+stars:{pol:'Polárka',vega:'Vega',thu:'Thuban'},
+show:'Ukázat',upright:'kolmo k dráze'
+}};
+
+/* ---------- constants & astronomy ---------- */
+const D=Math.PI/180,EPS=23.44,ECC=0.0167,R_ORB=30,R_E=2.2;
+const PLACES={eq:{lat:0,lon:103.8},tr:{lat:23.44,lon:32.9},cz:{lat:50.08,lon:14.42},ar:{lat:69.65,lon:18.96},np:{lat:90,lon:0},sy:{lat:-33.87,lon:151.2}};
+const orbA=d=>Math.PI+2*Math.PI*(d-171)/365.25;
+const PERI=orbA(2);
+const rFac=d=>(1-ECC*ECC)/(1+ECC*Math.cos(orbA(d)-PERI));
+const decl=d=>Math.asin(-Math.cos(orbA(d))*Math.sin(EPS*D));
+function doyToday(){const n=new Date(),s=new Date(n.getFullYear(),0,1);return Math.min(364,Math.floor((n-s)/864e5))}
+
+const st={lang:(navigator.language||'').startsWith('cs')?'cs':'en',tab:'orbit',day:doyToday(),hour:12,place:'cz',play:null,zoom:false,yr:0};
+const L=k=>T[st.lang][k];
+const $=id=>document.getElementById(id);
+const num=(x,dig=0)=>x.toLocaleString(st.lang==='cs'?'cs-CZ':'en-GB',{minimumFractionDigits:dig,maximumFractionDigits:dig});
+
+function sunENU(lat,dec,H){
+  const e=-Math.cos(dec)*Math.sin(H),n=Math.cos(lat)*Math.sin(dec)-Math.sin(lat)*Math.cos(dec)*Math.cos(H),u=Math.sin(lat)*Math.sin(dec)+Math.cos(lat)*Math.cos(dec)*Math.cos(H);
+  return new THREE.Vector3(e,u,-n); // x east, y up, -z north
+}
+function dayLen(lat,dec){ // hours, with refraction
+  if(Math.abs(Math.cos(lat))<1e-6)return Math.sign(lat)*dec>-0.0145?24:0;
+  const c=(Math.sin(-0.833*D)-Math.sin(lat)*Math.sin(dec))/(Math.cos(lat)*Math.cos(dec));
+  if(c<=-1)return 24;if(c>=1)return 0;return 2*Math.acos(c)/D/15;
+}
+function insol(lat,dec,d){ // relative to equator at equinox, top of atmosphere
+  let c=-Math.tan(lat)*Math.tan(dec);if(!isFinite(c))c=Math.sign(lat)*dec>0?-1:1;
+  c=Math.max(-1,Math.min(1,c));const H0=Math.acos(c);
+  return Math.max(0,H0*Math.sin(lat)*Math.sin(dec)+Math.cos(lat)*Math.cos(dec)*Math.sin(H0))/rFac(d)**2;
+}
+
+/* ---------- three.js setup ---------- */
+const canvas=$('c'),stage=$('stage'),labelsEl=$('labels');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const camera=new THREE.PerspectiveCamera(45,1,0.1,2000);
+const controls=new OrbitControls(camera,canvas);
+controls.enableDamping=true;controls.enablePan=false;
+
+const tex=new THREE.TextureLoader().load('https://cdn.jsdelivr.net/gh/mrdoob/three.js@r170/examples/textures/planets/earth_atmos_2048.jpg');
+tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;
+const earthMat=new THREE.MeshPhongMaterial({map:tex,shininess:8,specular:0x222222});
+
+function glowTex(inner,outer){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');const gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,inner);gr.addColorStop(.25,inner);gr.addColorStop(1,outer);g.fillStyle=gr;g.fillRect(0,0,128,128);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
+const sunGlow=glowTex('rgba(255,210,90,1)','rgba(255,140,40,0)');
+function stars(n,r){const g=new THREE.BufferGeometry(),p=[];for(let i=0;i<n;i++){const v=new THREE.Vector3().randomDirection().multiplyScalar(r);p.push(v.x,v.y,v.z)}g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));return new THREE.Points(g,new THREE.PointsMaterial({color:0xaab4d8,size:1.2,sizeAttenuation:false}))}
+function lineLoop(pts,color,opacity=1,dashed=false){const g=new THREE.BufferGeometry().setFromPoints(pts);const m=dashed?new THREE.LineDashedMaterial({color,dashSize:.6,gapSize:.4,transparent:true,opacity}):new THREE.LineBasicMaterial({color,transparent:opacity<1,opacity});const l=new THREE.LineLoop(g,m);if(dashed)l.computeLineDistances();return l}
+function line(pts,color,opacity=1){return new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color,transparent:opacity<1,opacity}))}
+function circleY(y,r,n=96){const p=[];for(let i=0;i<n;i++){const a=i/n*2*Math.PI;p.push(new THREE.Vector3(r*Math.cos(a),y,r*Math.sin(a)))}return p}
+
+/* labels */
+const labels=[];
+function label(scene,cls,getPos,textFn){const el=document.createElement('div');el.className='lbl '+cls;labelsEl.appendChild(el);const o={scene,el,getPos,textFn};labels.push(o);return o}
+
+/* ---------- orbit scene ---------- */
+const S1=new THREE.Scene();
+S1.add(stars(1500,900));
+S1.add(new THREE.AmbientLight(0xffffff,0.07));
+S1.add(new THREE.PointLight(0xffffff,3.2,0,0));
+const sun=new THREE.Mesh(new THREE.SphereGeometry(4,48,24),new THREE.MeshBasicMaterial({color:0xffd257}));S1.add(sun);
+const sunSpr=new THREE.Sprite(new THREE.SpriteMaterial({map:sunGlow,blending:THREE.AdditiveBlending,depthWrite:false}));sunSpr.scale.set(22,22,1);S1.add(sunSpr);
+{const p=[];for(let i=0;i<365;i++){const v=new THREE.Vector3();epos(i,v);p.push(v)}S1.add(lineLoop(p,0x5a6699,.8))}
+function epos(d,v){const a=orbA(d),r=R_ORB*rFac(d);return v.set(r*Math.cos(a),0,-r*Math.sin(a))}
+// season marks on orbit
+const marks=[[354.5,'sol1','cold'],[171,'sol2','sun'],[78.5,'eq1','dim'],[265,'eq2','dim']];
+for(const [d,k,c] of marks){const v=epos(d,new THREE.Vector3());const m=new THREE.Mesh(new THREE.SphereGeometry(.25,8,8),new THREE.MeshBasicMaterial({color:c==='cold'?0x7cc4ff:c==='sun'?0xffc53d:0x8890b0}));m.position.copy(v);S1.add(m);label(S1,c,()=>v.clone().add(new THREE.Vector3(0,1.4,0)),()=>st.zoom?'':L(k))}
+label(S1,'dim',()=>epos(2,new THREE.Vector3()).multiplyScalar(1.12),()=>st.zoom?'':L('closest'));
+label(S1,'dim',()=>epos(184,new THREE.Vector3()).multiplyScalar(1.1),()=>st.zoom?'':L('farthest'));
+label(S1,'sun big',()=>new THREE.Vector3(0,-6,0),()=>L('sun'));
+
+const earthG=new THREE.Group();S1.add(earthG);
+const tilt=new THREE.Group();tilt.rotation.z=-EPS*D;earthG.add(tilt);
+const spin=new THREE.Group();tilt.add(spin);
+const earth=new THREE.Mesh(new THREE.SphereGeometry(R_E,64,32),earthMat);spin.add(earth);
+// axis
+tilt.add(line([new THREE.Vector3(0,-R_E*1.7,0),new THREE.Vector3(0,R_E*2.4,0)],0xdfe6ff));
+const arrow=new THREE.Mesh(new THREE.ConeGeometry(.18,.5,12),new THREE.MeshBasicMaterial({color:0xdfe6ff}));arrow.position.y=R_E*2.4;tilt.add(arrow);
+// latitude rings
+for(const [lat,col,op] of [[0,0xffffff,.5],[EPS,0xffc53d,.45],[-EPS,0xffc53d,.45],[90-EPS,0x7cc4ff,.45],[-90+EPS,0x7cc4ff,.45]])tilt.add(lineLoop(circleY(R_E*1.003*Math.sin(lat*D),R_E*1.003*Math.cos(lat*D)),col,op));
+let placeRing=null;
+// pin
+const pin=new THREE.Group();spin.add(pin);
+const pinHead=new THREE.Mesh(new THREE.SphereGeometry(.11,12,8),new THREE.MeshBasicMaterial({color:0xff4d6d}));pin.add(pinHead);
+// subsolar point
+const subsol=new THREE.Mesh(new THREE.SphereGeometry(.09,12,8),new THREE.MeshBasicMaterial({color:0xfff07a}));tilt.add(subsol);
+const sunLine=line([new THREE.Vector3(),new THREE.Vector3()],0xffc53d,.35);S1.add(sunLine);
+label(S1,'',()=>earthG.position.clone().add(new THREE.Vector3(0,-R_E*1.9,0)),()=>L('earth'));
+label(S1,'dim',()=>tilt.localToWorld(new THREE.Vector3(0,R_E*2.75,0)),()=>L('polaris'));
+const pinLbl=label(S1,'',()=>pinHead.getWorldPosition(new THREE.Vector3()),()=>'● '+L('places')[st.place]);
+pinLbl.el.style.transform='translate(6px,-50%)';pinLbl.el.style.color='#ff8fa3';
+label(S1,'sun',()=>subsol.getWorldPosition(new THREE.Vector3()),()=>st.zoom?'☀ '+L('overhead'):'');
+
+function setPlaceRing(){if(placeRing)tilt.remove(placeRing);const p=PLACES[st.place];placeRing=lineLoop(circleY(R_E*1.006*Math.sin(p.lat*D),R_E*1.006*Math.cos(p.lat*D)),0xff4d6d,.9);tilt.add(placeRing);
+  const la=p.lat*D,lo=p.lon*D;pin.position.set(Math.cos(la)*Math.cos(lo),Math.sin(la),-Math.cos(la)*Math.sin(lo)).multiplyScalar(R_E*1.01)}
+
+function updateOrbit(){
+  const d=st.day;epos(d,earthG.position);
+  const a=orbA(d),s=new THREE.Vector3(-Math.cos(a),0,Math.sin(a)); // sun dir from Earth
+  const sp=s.clone().applyAxisAngle(new THREE.Vector3(0,0,1),EPS*D); // in tilt frame
+  subsol.position.copy(sp).multiplyScalar(R_E*1.01);
+  const alpha=Math.atan2(-sp.z,sp.x),lon=PLACES[st.place].lon*D;
+  spin.rotation.y=alpha-lon+(st.hour-12)*15*D;
+  const g=sunLine.geometry.attributes.position;g.setXYZ(0,0,0,0);g.setXYZ(1,earthG.position.x*.9,0,earthG.position.z*.9);g.needsUpdate=true;
+}
+
+/* ---------- sky scene ---------- */
+const S2=new THREE.Scene();
+const RS=9;
+S2.add(new THREE.HemisphereLight(0xdfeaff,0x334422,1.1));
+const skySunLight=new THREE.DirectionalLight(0xffffff,1.6);S2.add(skySunLight);
+const ground=new THREE.Mesh(new THREE.CircleGeometry(RS,64),new THREE.MeshLambertMaterial({color:0x5d8a3c}));ground.rotation.x=-Math.PI/2;S2.add(ground);
+S2.add(lineLoop(circleY(0.01,RS),0xffffff,.6));
+for(const alt of [30,60])S2.add(lineLoop(circleY(RS*Math.sin(alt*D),RS*Math.cos(alt*D)),0xffffff,.15));
+{const p=[];for(let i=0;i<=60;i++){const a=i/60*Math.PI;p.push(new THREE.Vector3(0,RS*Math.sin(a),-RS*Math.cos(a)))}S2.add(line(p,0xffffff,.15))}
+for(const [k,v] of [['N',[0,.3,-RS-.6]],['S',[0,.3,RS+.6]],['E',[RS+.6,.3,0]],['W',[-RS-.6,.3,0]]])label(S2,'big',()=>new THREE.Vector3(...v),()=>L(k));
+label(S2,'dim',()=>new THREE.Vector3(0,RS+.5,0),()=>L('zenith'));
+label(S2,'dim',()=>new THREE.Vector3(0,RS*Math.sin(30*D),RS*Math.cos(30*D)*(skyCamFlip||1)),()=>'30°');
+label(S2,'dim',()=>new THREE.Vector3(0,RS*Math.sin(60*D),RS*Math.cos(60*D)*(skyCamFlip||1)),()=>'60°');
+// stick + shadow + tree + little house
+const STICK=2;
+const stick=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,STICK,8),new THREE.MeshLambertMaterial({color:0xf0e0c0}));stick.position.y=STICK/2;S2.add(stick);
+const shadow=new THREE.Mesh(new THREE.PlaneGeometry(1,.16),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.45,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.02;S2.add(shadow);
+const treeMat=new THREE.MeshLambertMaterial({color:0x2f6b35,flatShading:true});
+function tree(x,z,s){const g=new THREE.Group();const tr=new THREE.Mesh(new THREE.CylinderGeometry(.1*s,.14*s,.6*s,8),new THREE.MeshLambertMaterial({color:0x6b4a2b}));tr.position.y=.3*s;g.add(tr);
+  for(const [y,r,h] of [[.9,.75,1.1],[1.5,.58,.95],[2.05,.4,.8]]){const c=new THREE.Mesh(new THREE.ConeGeometry(r*s,h*s,8),treeMat);c.position.y=y*s;g.add(c)}
+  g.position.set(x,0,z);S2.add(g);return g}
+const trees=[tree(-4,-2.5,1.2),tree(3.5,-3.5,1),tree(-2.5,4.5,.9),tree(5,2.5,1.1)];
+{const h=new THREE.Group();const b=new THREE.Mesh(new THREE.BoxGeometry(1.6,1.1,1.2),new THREE.MeshLambertMaterial({color:0xe9dcc6}));b.position.y=.55;h.add(b);const r=new THREE.Mesh(new THREE.ConeGeometry(1.25,.8,4),new THREE.MeshLambertMaterial({color:0xb5443a,flatShading:true}));r.position.y=1.5;r.rotation.y=Math.PI/4;h.add(r);h.position.set(-5.5,0,1.5);S2.add(h)}
+const skySun=new THREE.Mesh(new THREE.SphereGeometry(.45,24,12),new THREE.MeshBasicMaterial({color:0xffd257}));S2.add(skySun);
+const skySpr=new THREE.Sprite(new THREE.SpriteMaterial({map:sunGlow,blending:THREE.AdditiveBlending,depthWrite:false}));skySpr.scale.set(4,4,1);S2.add(skySpr);
+const noonDot=new THREE.Mesh(new THREE.SphereGeometry(.14,12,8),new THREE.MeshBasicMaterial({color:0xffffff}));S2.add(noonDot);
+const noonLbl=label(S2,'sun',()=>noonDot.position.clone().add(new THREE.Vector3(0,.6,0)),()=>'');
+let arcs=[];
+function arcLine(lat,dec,color,opacity){const p=[];for(let i=0;i<=360;i++){const H=(i-180)*D;const v=sunENU(lat,dec,H);if(v.y>=-0.01)p.push(v.multiplyScalar(RS));else if(p.length&&p[p.length-1]!==null)p.push(null)}
+  const segs=[];let cur=[];for(const q of p){if(q===null){if(cur.length>1)segs.push(cur);cur=[]}else cur.push(q)}if(cur.length>1)segs.push(cur);
+  // join wrap-around (path continuing across midnight)
+  return segs.map(s=>line(s,color,opacity))}
+let skyKey='';
+function updateSky(){
+  const p=PLACES[st.place],lat=p.lat*D,dec=decl(st.day);
+  const key=st.place+'|'+st.day;
+  if(key!==skyKey){skyKey=key;for(const a of arcs)S2.remove(a);arcs=[];
+    for(const [dd,c,o] of [[354.5,0x7cc4ff,.7],[171,0xff9a3d,.7],[78.5,0xffffff,.25],[st.day,0xffd257,1]])for(const l of arcLine(lat,decl(dd),c,o)){arcs.push(l);S2.add(l)}
+    const nv=sunENU(lat,dec,0);noonDot.visible=nv.y>0;noonDot.position.copy(nv).multiplyScalar(RS);
+    noonLbl.textFn=()=>nv.y>0?num(Math.asin(nv.y)/D)+'°':'';
+    // season look: snow in local winter away from tropics
+    const winter=Math.abs(p.lat)>35&&Math.sign(p.lat)*dec<-8*D,ice=Math.abs(p.lat)>80;
+    ground.material.color.set(ice?0xe8f0f8:winter?0xdfe7ee:Math.abs(p.lat)<30&&Math.abs(p.lat)>15?0xc9a86a:0x5d8a3c);
+    for(const t of trees)t.visible=!ice;treeMat.color.set(winter?0x5d7f6a:Math.abs(p.lat)<15?0x3e8f3a:0x2f6b35);
+  }
+  const v=sunENU(lat,dec,(st.hour-12)*15*D);
+  skySun.position.copy(v).multiplyScalar(RS);skySpr.position.copy(skySun.position);
+  const alt=Math.asin(v.y);skySun.visible=skySpr.visible=alt>-1*D;
+  skySunLight.position.copy(v).multiplyScalar(10);skySunLight.intensity=alt>0?1.6*Math.min(1,alt/(10*D)+.2):0;
+  // sky color
+  const day=new THREE.Color(0x6fb0ff),dusk=new THREE.Color(0xd9774a),night=new THREE.Color(0x070b1a);
+  const a=alt/D;let c;if(a>8)c=day;else if(a>0)c=dusk.clone().lerp(day,a/8);else if(a>-8)c=night.clone().lerp(dusk,(a+8)/8);else c=night;
+  S2.background=c;
+  // shadow
+  if(alt>0.5*D){const len=Math.min(RS-.3,STICK/Math.tan(alt));shadow.visible=true;shadow.scale.x=len;
+    shadow.position.set(-v.x,0,-v.z).normalize().multiplyScalar(len/2);shadow.position.y=.02;shadow.rotation.set(-Math.PI/2,0,Math.atan2(v.z,-v.x));}
+  else shadow.visible=false;
+}
+let skyCamFlip=null;
+function aimSkyCam(){const south=PLACES[st.place].lat<0?-1:1;if(skyCamFlip===south)return;skyCamFlip=south;camera.position.set(0,6.5,-15*south);controls.target.set(0,3,0)}
+
+/* ---------- wobble scene ---------- */
+const S3=new THREE.Scene();
+S3.add(stars(1200,900));
+S3.add(new THREE.AmbientLight(0xffffff,.12));
+const wl=new THREE.DirectionalLight(0xffffff,2.4);wl.position.set(6,5,14);S3.add(wl);
+const wTilt=new THREE.Group();S3.add(wTilt);
+const wSpin=new THREE.Mesh(new THREE.SphereGeometry(R_E,64,32),earthMat);wTilt.add(wSpin);
+const WL=8;
+wTilt.add(line([new THREE.Vector3(0,-R_E*1.6,0),new THREE.Vector3(0,WL,0)],0xdfe6ff));
+const wArrow=arrow.clone();wArrow.position.y=WL;wTilt.add(wArrow);
+wTilt.add(lineLoop(circleY(0,R_E*1.003),0xffffff,.5));
+S3.add(line([new THREE.Vector3(0,0,0),new THREE.Vector3(0,WL+1,0)],0x8890b0,.6));
+label(S3,'dim',()=>new THREE.Vector3(0,WL+1.4,0),()=>L('upright'));
+{const g=new THREE.Mesh(new THREE.RingGeometry(R_E*1.6,R_E*3.2,64),new THREE.MeshBasicMaterial({color:0x5a6699,transparent:true,opacity:.18,side:THREE.DoubleSide}));g.rotation.x=-Math.PI/2;S3.add(g)}
+const PREC=25772;
+const epsAt=t=>23.5+0.75*Math.cos(2*Math.PI*(t+10727)/41000);
+const axisDir=(t,eps=epsAt(t))=>new THREE.Vector3(Math.sin(eps*D),Math.cos(eps*D),0).applyAxisAngle(new THREE.Vector3(0,1,0),-2*Math.PI*t/PREC);
+S3.add(lineLoop(circleY(WL*Math.cos(EPS*D),WL*Math.sin(EPS*D)),0x7cc4ff,.55,true));
+const STARS=[['pol',0],['thu',-4830],['vega',11900]];
+const starObjs=STARS.map(([k,t])=>{const p=axisDir(t,EPS).multiplyScalar(WL);const m=new THREE.Mesh(new THREE.SphereGeometry(.2,12,8),new THREE.MeshBasicMaterial({color:0xffffff}));m.position.copy(p);S3.add(m);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex('rgba(200,220,255,1)','rgba(120,160,255,0)'),blending:THREE.AdditiveBlending,depthWrite:false}));s.scale.set(1.6,1.6,1);s.position.copy(p);S3.add(s);label(S3,'cold',()=>p.clone().add(new THREE.Vector3(0,.7,0)),()=>L('stars')[k]);return {k,t}});
+function yearStr(t){const y=Math.round((2027+t)/50)*50||1;return y>0?L('ad')(t===0?2027:num(y)):L('bc')(num(1-y))}
+function nearestStar(t){let best=null;for(const s of starObjs){let dt=((t-s.t)%PREC+PREC*1.5)%PREC-PREC/2;if(Math.abs(dt)<1300&&(!best||Math.abs(dt)<best.d))best={k:s.k,d:Math.abs(dt)}}return best?L('stars')[best.k]:L('noStar')}
+function updateWobble(){
+  const t=st.yr,eps=epsAt(t);
+  wTilt.rotation.set(0,0,0);wTilt.rotateY(-2*Math.PI*t/PREC);wTilt.rotateZ(-eps*D);
+  $('yrv').textContent=yearStr(t);
+  $('w-tilt').textContent=num(eps,2)+'°';
+  $('w-star').textContent=nearestStar(t);
+  // perihelion date drifts ~1 day per 58 years
+  const pd=((2+t/58)%365.25+365.25)%365.25;
+  $('w-peri').textContent=fmtDay(pd);
+  const w=(pd<60||pd>335)?'c':(pd>150&&pd<245)?'f':'m';
+  $('w-peri2').textContent=L('periNote')(w);
+  $('cap').innerHTML=L('wobCap')(yearStr(t),nearestStar(t));
+}
+
+/* ---------- UI ---------- */
+function fmtDay(d){const dt=new Date(2027,0,1+Math.round(d));return dt.toLocaleDateString(st.lang==='cs'?'cs-CZ':'en-GB',{day:'numeric',month:'long'})}
+function fmtHour(h){const m=Math.round(h*60)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
+function fmtLen(h){if(h>=23.99)return '24 h';if(h<=0.01)return '0 h';const m=Math.round(h*60);return Math.floor(m/60)+' h '+(m%60)+' min'}
+const chips=$('chips');
+for(const k of Object.keys(PLACES)){const b=document.createElement('button');b.dataset.place=k;b.onclick=()=>setPlace(k);chips.appendChild(b)}
+function setPlace(k){st.place=k;setPlaceRing();skyKey='';if(st.tab==='sky')aimSkyCam();refresh()}
+
+function readouts(){
+  const p=PLACES[st.place],lat=p.lat*D,dec=decl(st.day);
+  const noon=90-Math.abs(p.lat-dec/D);
+  const dl=dayLen(lat,dec);
+  $('dayv').textContent=fmtDay(st.day);
+  $('hourv').textContent=fmtHour(st.hour);
+  $('s-noon').textContent=noon>0?num(noon)+'°':'—';
+  const czn=90-Math.abs(50.08-dec/D);
+  $('s-noon2').textContent=noon<=0?L('below'):st.place!=='cz'?L('noonVs')(num(czn)+'°'):'';
+  $('s-day').textContent=fmtLen(dl);
+  $('s-day2').textContent=dl>=23.99?L('midnightSun'):dl<=0.01?L('polarNight'):'';
+  const rel=insol(lat,dec,st.day);
+  $('s-en').textContent=num(rel*10.4,1)+' '+L('kwh');
+  $('s-en2').textContent=num(rel*100)+' % '+L('energy2');
+  if(noon>0.5){const sh=1/Math.tan(noon*D);$('s-sh').textContent=(sh<0.05?'0':num(sh,sh<10?1:0))+' m';$('s-sh2').textContent=sh<0.05?L('sh2'):sh>2.5?L('sh3'):''}
+  else{$('s-sh').textContent='—';$('s-sh2').textContent=L('below')}
+  // beam diagram: at the current sun height in sky view, noon otherwise
+  const alt=st.tab==='sky'?Math.asin(sunENU(lat,dec,(st.hour-12)*15*D).y)/D:noon;
+  drawBeam(alt);
+}
+function drawBeam(alt){
+  const svg=$('beam');const gy=84,cx=88,w=26;
+  let s=`<rect x="0" y="${gy}" width="150" height="12" fill="#3d5a2c"/>`;
+  if(alt>1){const a=alt*D,L2=w/Math.sin(a);const dx=-Math.cos(a),dy=-Math.sin(a);
+    const x1=cx-L2/2,x2=cx+L2/2,far=220;
+    s+=`<polygon points="${x1},${gy} ${x2},${gy} ${x2+dx*far},${gy+dy*far} ${x1+dx*far},${gy+dy*far}" fill="rgba(255,200,70,.45)" stroke="#ffc53d" stroke-width="1"/>`;
+    s+=`<line x1="${x1}" y1="${gy+1}" x2="${x2}" y2="${gy+1}" stroke="#fff" stroke-width="3"/>`;
+    s+=`<text x="146" y="14" fill="#ffc53d" font-size="12" text-anchor="end" font-family="Inter,sans-serif">${num(alt)}°</text>`;
+    $('beamtxt').innerHTML=L('beam')(num(1/Math.sin(a),1));
+  }else $('beamtxt').innerHTML=L('beam')(null);
+  svg.innerHTML=s;
+}
+function caption(){
+  if(st.tab==='orbit'){const dec=decl(st.day)/D;const km=149.6*rFac(st.day);
+    $('cap').innerHTML=(Math.abs(dec)<4?L('capEq'):dec<0?L('capWinterN'):L('capSummerN'))+` ${L('dist')}: <b>${num(km,1)} ${L('mkm')}</b>.`}
+  else if(st.tab==='sky'){const p=PLACES[st.place];const v=sunENU(p.lat*D,decl(st.day),(st.hour-12)*15*D);const alt=Math.round(Math.asin(v.y)/D);
+    const az=(Math.atan2(v.x,-v.z)/D+360)%360;const dir=L('dirs')[Math.round(az/45)%8];
+    $('cap').innerHTML=L('skyCap')(L('places')[st.place],num(alt),dir)+' '+L('skyCap2')}
+}
+function refresh(){
+  $('day').value=st.day;$('hour').value=st.hour;
+  for(const b of chips.children)b.setAttribute('aria-pressed',b.dataset.place===st.place);
+  for(const c of document.querySelectorAll('.life'))c.setAttribute('aria-current',c.dataset.place===st.place);
+  if(st.tab==='wobble')updateWobble();else{readouts();caption()}
+}
+function apply(){
+  document.documentElement.lang=st.lang;
+  for(const el of document.querySelectorAll('[data-t]')){const v=L(el.dataset.t);if(typeof v==='string')el.innerHTML=v}
+  $('l-cs').setAttribute('aria-pressed',st.lang==='cs');$('l-en').setAttribute('aria-pressed',st.lang==='en');
+  for(const b of chips.children)b.textContent=L('places')[b.dataset.place];
+  $('zoom').textContent=st.zoom?L('zoomOut'):L('zoomIn');
+  $('p-day').textContent=st.play==='day'?L('stop'):L('playDay');
+  $('p-year').textContent=st.play==='year'?L('stop'):L('playYear');
+  $('p-wob').textContent=st.play==='wob'?L('stop'):L('playWob');
+  $('big3').innerHTML=L('big').map(([h,p])=>`<div class="card"><h3>${h}</h3><p style="margin:0">${p}</p></div>`).join('');
+  $('moves').innerHTML=L('moves').map(([h,per,p,act])=>`<div class="card motion"><h3>${h} · <span>${per}</span></h3><p>${p}</p>${act?`<button data-act="${act}">${L('show')}</button>`:''}</div>`).join('');
+  for(const b of $('moves').querySelectorAll('button'))b.onclick=()=>showMove(b.dataset.act);
+  const lf=L('life');$('life').innerHTML=Object.keys(PLACES).map(k=>`<div class="card life" data-place="${k}" tabindex="0" role="button"><div class="lat">${lf[k][1]}</div><h3>${lf[k][0]}</h3><p>${lf[k][2]}</p></div>`).join('');
+  for(const c of $('life').querySelectorAll('.life')){const go=()=>{if(st.tab==='wobble')setTab('orbit');setPlace(c.dataset.place);stage.scrollIntoView({behavior:'smooth',block:'start'})};c.onclick=go;c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}}
+  for(const l of labels)l.last=null;
+  refresh();
+}
+function setPlay(p){st.play=st.play===p?null:p;for(const [id,k] of [['p-day','day'],['p-year','year'],['p-wob','wob']])$(id).setAttribute('aria-pressed',st.play===k);apply()}
+function showMove(act){
+  if(act==='wob'){setTab('wobble');if(st.play!=='wob')setPlay('wob')}
+  else{setTab('orbit');if(act==='day'){if(!st.zoom)toggleZoom();if(st.play!=='day')setPlay('day')}
+    else if(act==='year'){if(st.zoom)toggleZoom();if(st.play!=='year')setPlay('year')}
+    else if(act==='tilt'){if(st.zoom)toggleZoom();st.day=354;if(st.play)setPlay(st.play);refresh()}}
+  stage.scrollIntoView({behavior:'smooth',block:'start'});
+}
+let scene=S1;
+function setTab(t){
+  st.tab=t;for(const k of ['orbit','sky','wobble'])$('t-'+k).setAttribute('aria-pressed',k===t);
+  $('ctl-main').classList.toggle('hide',t==='wobble');$('ctl-wobble').classList.toggle('hide',t!=='wobble');$('orbitbtns').classList.toggle('hide',t!=='orbit');
+  if(st.play==='wob'&&t!=='wobble')setPlay('wob');if(st.play&&st.play!=='wob'&&t==='wobble')setPlay(st.play);
+  scene=t==='orbit'?S1:t==='sky'?S2:S3;
+  if(t==='orbit')aimOrbitCam();else if(t==='sky'){skyCamFlip=null;aimSkyCam();controls.minDistance=4;controls.maxDistance=30;controls.maxPolarAngle=Math.PI*0.495}
+  else{camera.position.set(5,15,17);controls.target.set(0,3,0);controls.minDistance=6;controls.maxDistance=60;controls.maxPolarAngle=Math.PI}
+  refresh();
+}
+function aimOrbitCam(){controls.maxPolarAngle=Math.PI;
+  if(st.zoom){const e=earthG.position;const s=e.clone().negate().normalize();const side=new THREE.Vector3(s.z,0,-s.x);
+    camera.position.copy(e).add(s.multiplyScalar(5)).add(side.multiplyScalar(6.5)).add(new THREE.Vector3(0,4,0));controls.target.copy(e);controls.minDistance=4;controls.maxDistance=40}
+  else{camera.position.set(0,34,56);controls.target.set(0,0,0);controls.minDistance=10;controls.maxDistance=200}}
+function toggleZoom(){st.zoom=!st.zoom;updateOrbit();aimOrbitCam();apply()}
+
+$('l-cs').onclick=()=>{st.lang='cs';apply()};$('l-en').onclick=()=>{st.lang='en';apply()};
+$('t-orbit').onclick=()=>setTab('orbit');$('t-sky').onclick=()=>setTab('sky');$('t-wobble').onclick=()=>setTab('wobble');
+$('zoom').onclick=toggleZoom;
+$('day').oninput=e=>{st.day=+e.target.value;refresh()};
+$('hour').oninput=e=>{st.hour=+e.target.value;refresh()};
+$('yr').oninput=e=>{st.yr=+e.target.value;refresh()};
+for(const [id,d] of [['d-dec',354],['d-mar',78],['d-jun',171],['d-sep',265]])$(id).onclick=()=>{st.day=d;refresh()};
+$('d-now').onclick=()=>{st.day=doyToday();refresh()};
+$('p-day').onclick=()=>setPlay('day');$('p-year').onclick=()=>{if(st.play!=='year')st.hour=12;setPlay('year')};$('p-wob').onclick=()=>setPlay('wob');
+$('y-now').onclick=()=>{st.yr=0;$('yr').value=0;refresh()};
+$('y-thu').onclick=()=>{st.yr=-4830;$('yr').value=-4830;refresh()};
+$('y-vega').onclick=()=>{st.yr=11900;$('yr').value=11900;refresh()};
+
+/* ---------- loop ---------- */
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<0.9?62:45;camera.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(stage);
+const prevE=new THREE.Vector3();
+let last=performance.now(),acc=0;
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(st.play==='day'){st.hour=(st.hour+dt*3)%24}
+  else if(st.play==='year'){st.day=(st.day+dt*15)%365}
+  else if(st.play==='wob'){st.yr+=dt*1500;if(st.yr>15000)st.yr=-15000;$('yr').value=st.yr}
+  if(st.play){acc+=dt;if(acc>.1){acc=0;const d=st.day;st.day=Math.round(d);refresh();st.day=d}}
+  if(scene===S1){prevE.copy(earthG.position);updateOrbit();if(st.zoom){const dlt=earthG.position.clone().sub(prevE);camera.position.add(dlt);controls.target.add(dlt)}}
+  else if(scene===S2)updateSky();
+  else{wSpin.rotation.y+=dt*1.5}
+  controls.update();
+  renderer.render(scene,camera);
+  const w=stage.clientWidth,h=stage.clientHeight;
+  for(const l of labels){if(l.scene!==scene){if(l.last!=='x'){l.el.style.display='none';l.last='x'}continue}
+    const txt=l.textFn();const p=l.getPos().project(camera);
+    if(!txt||p.z>1){l.el.style.display='none';l.last=null;continue}
+    l.el.style.display='';if(l.last!==txt){l.el.textContent=txt;l.last=txt}
+    l.el.style.left=((p.x+1)/2*w)+'px';l.el.style.top=((1-p.y)/2*h)+'px'}
+  requestAnimationFrame(frame);
+}
+setPlaceRing();updateOrbit();aimOrbitCam();apply();resize();requestAnimationFrame(frame);
+</script>
+</body>
+</html>
