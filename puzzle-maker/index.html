@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Puzzle maker</title>
+<meta name="description" content="Type your own words and get a printable word search or crossword, with the solution.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d1b2f;--mid:#5f5b78;--hair:#c9c5dc;--paper:#fff;--bg:#f3efe4;--pop:#ff6b3d;--pop2:#2d7ff9;--soft:#fff4d6;--hl:rgba(255,196,0,.45)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);font:18px/1.45 Nunito,system-ui,sans-serif;background:var(--bg)}
+main{max-width:860px;margin:0 auto;padding:28px 16px 60px}
+h1{font-size:clamp(40px,9vw,64px);line-height:1;margin:0;font-weight:900;letter-spacing:-.02em}
+h1 span{color:var(--pop)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.lead{margin:10px 0 22px;max-width:52ch;color:var(--mid)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{font-weight:800;min-height:46px;padding:0 18px;border:2px solid var(--ink);border-radius:12px;background:var(--paper);cursor:pointer}
+button.go{background:var(--pop);border-color:var(--pop);color:#fff;font-size:21px;min-height:54px;padding:0 28px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--pop2);outline-offset:2px}
+.lang{display:flex;gap:6px}.lang button{min-height:38px;padding:0 12px;font-size:16px}
+[aria-pressed=true]{background:var(--ink);color:#fff}
+.tabs{display:flex;gap:8px;margin:0 0 -2px;position:relative}
+.tabs button{border-radius:14px 14px 0 0;border-bottom:0;font-size:19px;min-height:52px;background:#e6e0cf;border-color:transparent}
+.tabs button[aria-selected=true]{background:var(--paper);border-color:var(--ink);color:var(--ink)}
+.card{background:var(--paper);border:2px solid var(--ink);border-radius:0 16px 16px 16px;padding:22px clamp(14px,4vw,28px)}
+label{display:block;font-weight:800;margin:0 0 6px}
+.hint{font-weight:400;color:var(--mid);font-size:15.5px}
+.field{margin:0 0 18px}
+input[type=text],textarea,select{width:100%;border:2px solid var(--hair);border-radius:10px;padding:10px 12px;background:#fff}
+textarea{min-height:230px;resize:vertical;line-height:1.5}
+select{width:auto;min-height:46px}
+.cols{display:grid;grid-template-columns:1.3fr 1fr;gap:0 24px}
+.levels{display:flex;flex-direction:column;gap:8px}
+.levels label{display:flex;gap:10px;align-items:center;font-weight:700;border:2px solid var(--hair);border-radius:10px;padding:8px 12px;margin:0;cursor:pointer}
+.levels label:has(input:checked){border-color:var(--ink);background:var(--soft)}
+.levels input{width:20px;height:20px;accent-color:var(--pop)}
+.levels small{display:block;font-weight:400;color:var(--mid);font-size:14.5px;line-height:1.25}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.count{color:var(--mid);font-size:15.5px;margin-top:4px}
+.note{background:var(--soft);border-radius:10px;padding:10px 14px;margin:16px 0 0}
+.note:empty{display:none}
+.out{margin-top:26px}
+.out[hidden]{display:none}
+.tools{margin:0 0 14px}
+.sheet{background:var(--paper);max-width:860px;margin:0 0 20px;padding:32px clamp(14px,5vw,44px);box-shadow:0 2px 0 var(--hair)}
+.sheet h2{font-size:clamp(30px,6vw,42px);line-height:1.05;margin:0 0 8px;font-weight:900}
+.sheet p{margin:0 0 10px;max-width:68ch}
+.sheet svg{display:block;width:100%;height:auto;margin:14px auto;font-family:Nunito,sans-serif}
+svg text{text-anchor:middle;dominant-baseline:central;fill:var(--ink)}
+.words{columns:4 130px;list-style:none;margin:12px 0;padding:0;font-size:18px}.words li{break-inside:avoid}
+.blanks{display:flex;flex-wrap:wrap;gap:10px 22px;margin:14px 0 0}
+.blanks span{display:flex;gap:4px}.blanks i{width:20px;height:28px;border-bottom:2px solid var(--ink)}
+.clues{display:grid;grid-template-columns:1fr 1fr;gap:6px 28px;font-size:16.5px;line-height:1.3}
+.clues h3{margin:0 0 4px;font-size:19px}.clues ol{list-style:none;margin:0;padding:0}
+.clues li{padding:1px 0 1px 30px;text-indent:-30px}.clues b{display:inline-block;width:30px;text-indent:0}
+.sol h2{font-size:28px}
+.solhide .sol{display:none}
+footer{color:var(--mid);font-size:15px;margin-top:30px}
+@media(max-width:620px){.cols,.clues{grid-template-columns:1fr}.tabs button{font-size:17px;padding:0 12px}}
+@page{size:A4;margin:12mm}
+@media print{
+ body{background:none;font-size:16px}
+ .noprint,footer,.top,.lead{display:none!important}
+ main{padding:0;max-width:none}
+ .out{margin:0}
+ .sheet{box-shadow:none;margin:0;padding:0;max-width:none;break-after:page}
+ .sheet h2{line-height:1.3}
+ .sheet:last-child{break-after:auto}
+ .solhide .sol{display:none}
+ .sheet svg{max-height:185mm;width:auto;max-width:100%}
+ .sol svg{max-height:120mm}
+}
+</style>
+</head>
+<body class="solhide">
+<main>
+<div class="top noprint">
+ <h1 data-t="h1"></h1>
+ <div class="lang" role="group" aria-label="Language">
+  <button type="button" data-lang="cs">Česky</button>
+  <button type="button" data-lang="en">English</button>
+ </div>
+</div>
+<p class="lead noprint" data-t="lead"></p>
+
+<div class="noprint">
+ <div class="tabs" role="tablist">
+  <button type="button" role="tab" id="tab-ws" data-kind="ws" data-t="ws"></button>
+  <button type="button" role="tab" id="tab-cw" data-kind="cw" data-t="cw"></button>
+ </div>
+ <form class="card" id="form" autocomplete="off">
+  <div class="field">
+   <label for="title" data-t="title"></label>
+   <input type="text" id="title" maxlength="60">
+  </div>
+  <div class="cols">
+   <div class="field">
+    <label for="words"><span data-t="words"></span> <span class="hint" data-t="wordsHint"></span></label>
+    <textarea id="words" spellcheck="false"></textarea>
+    <div class="count" id="count"></div>
+   </div>
+   <div>
+    <div class="field ws-only">
+     <label for="message"><span data-t="message"></span> <span class="hint" data-t="messageHint"></span></label>
+     <input type="text" id="message" maxlength="80">
+    </div>
+    <div class="field ws-only">
+     <span class="lbl" style="display:block;font-weight:800;margin:0 0 6px" data-t="level"></span>
+     <div class="levels">
+      <label><input type="radio" name="level" value="easy"><span><span data-t="easy"></span><small data-t="easyHint"></small></span></label>
+      <label><input type="radio" name="level" value="medium" checked><span><span data-t="medium"></span><small data-t="mediumHint"></small></span></label>
+      <label><input type="radio" name="level" value="hard"><span><span data-t="hard"></span><small data-t="hardHint"></small></span></label>
+     </div>
+    </div>
+    <div class="field">
+     <label for="size" data-t="size"></label>
+     <select id="size"></select>
+    </div>
+   </div>
+  </div>
+  <div class="row">
+   <button class="go" type="submit" data-t="make"></button>
+   <button type="button" id="example" data-t="example"></button>
+   <button type="button" id="clear" data-t="clear"></button>
+  </div>
+  <div class="note" id="note" role="status"></div>
+ </form>
+</div>
+
+<section class="out" id="out" hidden>
+ <div class="row tools noprint">
+  <button type="button" id="again" data-t="again"></button>
+  <button type="button" id="showsol" aria-pressed="false" data-t="showSol"></button>
+  <button type="button" id="print" data-t="print"></button>
+  <button type="button" id="printsol" data-t="printSol"></button>
+ </div>
+ <div id="sheets"></div>
+</section>
+
+<footer class="noprint" data-t="foot"></footer>
+</main>
+
+<script src="engine.js"></script>
+<script>
+'use strict';
+const T = {
+ en: {
+  h1: 'Puzzle <span>maker</span>', lead: 'Type your own words and the computer packs them into a puzzle, as tightly as it can. Print it for a friend, with the solution on a second page.',
+  ws: 'Word search', cw: 'Crossword', title: 'Name of your puzzle',
+  words: 'Words', wordsHint: '(one per line)', wordsHintCw: '(one per line: word - clue)',
+  message: 'Secret message', messageHint: '(optional: the leftover letters spell it)',
+  level: 'How hard?', easy: 'Easy', easyHint: 'Words go right and down.', medium: 'Medium', mediumHint: 'Diagonals too.', hard: 'Hard', hardHint: 'Any direction, backwards too.',
+  size: 'Grid size', auto: 'Just big enough', autoCw: 'Up to 17 × 17',
+  make: 'Make my puzzle!', example: 'Show an example', clear: 'Clear', again: 'Try another layout', showSol: 'Show solution', print: 'Print puzzle', printSol: 'Print puzzle + solution',
+  working: 'Thinking…', count: (n) => n === 1 ? '1 word' : n + ' words', letters: (n) => n + ' letters',
+  noWords: 'Type at least two words first.', tooLong: (w) => `“${w}” is longer than the grid. Pick a bigger size.`, noFit: 'The words did not fit. Pick a bigger size or an easier level, or use fewer words.',
+  unplaced: (l) => 'These words did not fit, so they are not in the puzzle: ' + l.join(', ') + '. Try another layout, a bigger size, or words that share more letters.',
+  extra: (n) => `The message is shorter than the free squares, so ${n} random letters come after it.`, noClue: (l) => 'These words have no clue yet, so only their length is shown: ' + l.join(', ') + '.',
+  wsIntro: 'Find all the words. They hide across and down', wsIntroM: ', and diagonally', wsIntroH: ', backwards too', wsEnd: '.',
+  wsMsg: (n) => ` Then read the letters nobody crossed out, row by row. They spell a secret message of ${n} letters.`,
+  cwIntro: 'Write one letter in each square. Words cross where they share a letter.',
+  across: 'Across', down: 'Down', solution: 'Solution', secret: 'Secret message:', lenOf: (n) => `(${n})`,
+  foot: 'Everything happens in your browser. Nothing you type leaves this page, and it is remembered only on this device.',
+  defTitle: { ws: 'My word search', cw: 'My crossword' },
+  exWs: { title: 'Animals of the forest', words: 'fox\nbadger\nowl\nhedgehog\nsquirrel\ndeer\nwolf\nboar\nrabbit\nmole\nbat\nhare\nlynx\nbeaver\nweasel\notter\nfrog\ntoad\nsnail\nant', message: 'look behind the oak' },
+  exCw: { title: 'Animals of the forest', words: 'fox - red and clever\nbadger - black and white, digs a sett\nowl - hoots at night\nhedgehog - rolls into a prickly ball\nsquirrel - hides nuts for winter\ndeer - has antlers\nwolf - hunts in a pack\nboar - wild pig\nrabbit - long ears, lives in a burrow\nmole - digs tunnels, leaves hills\nbat - flies at night, hangs upside down\nlynx - big cat with tufted ears\nbeaver - builds dams\notter - swims in rivers, eats fish\nfrog - green jumper that croaks\nsnail - carries its house\nant - tiny, strong, lives in a hill\nacorn - seed of the oak\nnest - a bird\'s home' },
+ },
+ cs: {
+  h1: 'Výroba <span>hádanek</span>', lead: 'Napiš svoje slova a počítač je co nejtěsněji poskládá do hádanky. Vytiskni ji kamarádovi, řešení je na druhé stránce.',
+  ws: 'Osmisměrka', cw: 'Křížovka', title: 'Jméno hádanky',
+  words: 'Slova', wordsHint: '(každé na nový řádek)', wordsHintCw: '(každé na nový řádek: slovo - nápověda)',
+  message: 'Tajenka', messageHint: '(nepovinné: vyjde ze zbylých písmen)',
+  level: 'Jak těžká?', easy: 'Lehká', easyHint: 'Slova vedou doprava a dolů.', medium: 'Střední', mediumHint: 'I šikmo.', hard: 'Těžká', hardHint: 'Všemi směry, i pozpátku.',
+  size: 'Velikost mřížky', auto: 'Jen tak velká, jak je třeba', autoCw: 'Nejvýš 17 × 17',
+  make: 'Vyrob hádanku!', example: 'Ukaž příklad', clear: 'Smazat', again: 'Zkus jiné rozložení', showSol: 'Ukaž řešení', print: 'Vytisknout hádanku', printSol: 'Vytisknout i s řešením',
+  working: 'Přemýšlím…', count: (n) => n === 1 ? '1 slovo' : n < 5 ? n + ' slova' : n + ' slov', letters: (n) => n + ' písmen',
+  noWords: 'Napiš aspoň dvě slova.', tooLong: (w) => `„${w}“ je delší než mřížka. Vyber větší velikost.`, noFit: 'Slova se nevešla. Vyber větší mřížku, lehčí úroveň nebo méně slov.',
+  unplaced: (l) => 'Tahle slova se nevešla, v hádance nejsou: ' + l.join(', ') + '. Zkus jiné rozložení, větší mřížku nebo slova, která mají víc společných písmen.',
+  extra: (n) => `Tajenka je kratší než volná políčka, takže za ní je ${n} náhodných písmen.`, noClue: (l) => 'Tahle slova zatím nemají nápovědu, ukáže se jen jejich délka: ' + l.join(', ') + '.',
+  wsIntro: 'Najdi všechna slova. Vedou doprava a dolů', wsIntroM: ', i šikmo', wsIntroH: ', i pozpátku', wsEnd: '.',
+  wsMsg: (n) => ` Pak čti písmena, která nikdo neškrtl, řádek po řádku. Vyjde tajenka o ${n} písmenech.`,
+  cwIntro: 'Do každého políčka napiš jedno písmeno. Slova se kříží tam, kde mají stejné písmeno. Háčky a čárky se nepíšou.',
+  across: 'Vodorovně', down: 'Svisle', solution: 'Řešení', secret: 'Tajenka:', lenOf: (n) => `(${n})`,
+  foot: 'Všechno se děje jen ve tvém prohlížeči. Nic z toho, co napíšeš, neopustí tuhle stránku a pamatuje si to jen tohle zařízení.',
+  defTitle: { ws: 'Moje osmisměrka', cw: 'Moje křížovka' },
+  exWs: { title: 'Zvířata v lese', words: 'liška\njezevec\nsova\nježek\nveverka\njelen\nvlk\nkanec\nzajíc\nkrtek\nnetopýr\nrys\nbobr\nlasička\nvydra\nžába\nropucha\nhlemýžď\nmravenec\nsrna', message: 'hledej pod dubem' },
+  exCw: { title: 'Zvířata v lese', words: 'liška - zrzavá a chytrá\njezevec - černobílý, hrabe noru\nsova - v noci houká\nježek - stočí se do bodlinaté koule\nveverka - schovává oříšky na zimu\njelen - má paroží\nvlk - loví ve smečce\nkanec - divoký samec prasete\nzajíc - má dlouhé uši a rychlé nohy\nkrtek - dělá krtiny\nnetopýr - visí hlavou dolů\nrys - velká kočka se štětičkami na uších\nbobr - staví hráze\nvydra - plave v řece a loví ryby\nžába - zelená a kváká\nhlemýžď - nosí domeček\nmravenec - malý, silný, žije v mraveništi\nžalud - plod dubu\nhnízdo - domov ptáků' },
+ },
+};
+
+const P = window.Puzzles;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const store = { get: (k) => { try { return JSON.parse(localStorage.getItem('pm.' + k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem('pm.' + k, JSON.stringify(v)); } catch {} } };
+
+const params = new URLSearchParams(location.search);
+let lang = params.get('lang') || store.get('lang') || ((navigator.language || '').startsWith('cs') ? 'cs' : 'en');
+if (!T[lang]) lang = 'en';
+let kind = store.get('kind') || 'ws';
+let last = null; // {kind, input, result}
+
+function t(k) { return T[lang][k]; }
+
+function fillSizes() {
+ const sel = $('size'), keep = sel.value;
+ const opts = kind === 'ws' ? [['', t('auto')], ...[8, 10, 12, 14, 16, 18, 20].map((n) => [n, n + ' × ' + n])] : [['', t('autoCw')], ...[11, 13, 15, 19, 21].map((n) => [n, n + ' × ' + n])];
+ sel.innerHTML = opts.map(([v, l]) => `<option value="${v}">${l}</option>`).join('');
+ if ([...sel.options].some((o) => o.value === keep)) sel.value = keep;
+}
+
+function saveForm() {
+ store.set('form.' + kind, { title: $('title').value, words: $('words').value, message: $('message').value, level: document.querySelector('[name=level]:checked').value, size: $('size').value });
+}
+function loadForm() {
+ const f = store.get('form.' + kind) || {};
+ $('title').value = f.title || '';
+ $('words').value = f.words || '';
+ $('message').value = f.message || '';
+ document.querySelector(`[name=level][value=${f.level || 'medium'}]`).checked = true;
+ fillSizes();
+ $('size').value = f.size || '';
+}
+
+function render() {
+ document.documentElement.lang = lang;
+ document.title = lang === 'cs' ? 'Výroba hádanek' : 'Puzzle maker';
+ document.querySelectorAll('[data-t]').forEach((el) => { el.innerHTML = t(el.dataset.t); });
+ document.querySelector('[for=words] .hint').textContent = kind === 'cw' ? t('wordsHintCw') : t('wordsHint');
+ document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+ document.querySelectorAll('[data-kind]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.kind === kind)));
+ document.querySelectorAll('.ws-only').forEach((el) => { el.hidden = kind !== 'ws'; });
+ $('title').placeholder = t('defTitle')[kind];
+ $('words').placeholder = (kind === 'ws' ? t('exWs') : t('exCw')).words.split('\n').slice(0, 4).join('\n') + '\n…';
+ $('showsol').textContent = document.body.classList.contains('solhide') ? t('showSol') : (lang === 'cs' ? 'Schovej řešení' : 'Hide solution');
+ fillSizes();
+ count();
+ if (last) show(last);
+}
+
+function count() {
+ const list = P.parseWords($('words').value, { clues: kind === 'cw' });
+ const n = list.reduce((a, w) => a + w.word.length, 0);
+ $('count').textContent = list.length ? t('count')(list.length) + ' · ' + t('letters')(n) : '';
+}
+
+// ------------------------------------------------------------ drawing
+
+function wsSvg(res, solved) {
+ const s = 40, pad = 2, w = res.cols * s + pad * 2, h = res.rows * s + pad * 2;
+ let out = `<svg viewBox="0 0 ${w} ${h}" style="max-width:${Math.min(640, res.cols * 46)}px" role="img">`;
+ out += `<rect x="${pad}" y="${pad}" width="${res.cols * s}" height="${res.rows * s}" rx="8" fill="none" stroke="#1d1b2f" stroke-width="2"/>`;
+ const used = new Set();
+ if (solved) {
+  for (const p of res.placed) {
+   const x1 = pad + p.c * s + s / 2, y1 = pad + p.r * s + s / 2;
+   const n = p.word.length - 1;
+   out += `<line x1="${x1}" y1="${y1}" x2="${x1 + p.dc * n * s}" y2="${y1 + p.dr * n * s}" stroke="rgba(255,176,0,.42)" stroke-width="${s * 0.72}" stroke-linecap="round"/>`;
+   for (let i = 0; i <= n; i++) used.add((p.r + p.dr * i) * res.cols + p.c + p.dc * i);
+  }
+ }
+ res.grid.forEach((row, r) => row.forEach((ch, c) => {
+  const free = solved && !used.has(r * res.cols + c);
+  const fill = free ? '#e8461b' : '#1d1b2f';
+  out += `<text x="${pad + c * s + s / 2}" y="${pad + r * s + s / 2 + 1}" font-size="24" font-weight="${free ? 900 : 700}" style="fill:${fill}">${ch}</text>`;
+ }));
+ return out + '</svg>';
+}
+
+function cwSvg(res, solved) {
+ const s = 36, pad = 2, w = res.cols * s + pad * 2, h = res.rows * s + pad * 2;
+ let out = `<svg viewBox="0 0 ${w} ${h}" style="max-width:${Math.min(720, res.cols * 42)}px" role="img">`;
+ res.cells.forEach((row, r) => row.forEach((cell, c) => {
+  if (!cell) return;
+  const x = pad + c * s, y = pad + r * s;
+  out += `<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="#fff" stroke="#1d1b2f" stroke-width="2"/>`;
+  if (cell.num) out += `<text x="${x + 3}" y="${y + 8}" font-size="10" font-weight="700" style="text-anchor:start">${cell.num}</text>`;
+  if (solved) out += `<text x="${x + s / 2}" y="${y + s / 2 + 3}" font-size="20" font-weight="800">${cell.ch}</text>`;
+ }));
+ return out + '</svg>';
+}
+
+function blanks(message) {
+ return '<div class="blanks">' + message.trim().split(/\s+/).map((w) => P.toGrid(w)).filter(Boolean).map((w) => '<span>' + '<i></i>'.repeat(w.length) + '</span>').join('') + '</div>';
+}
+
+function show({ kind: k, input, result: res }) {
+ const title = esc(input.title || t('defTitle')[k]);
+ const notes = [];
+ let html;
+ if (k === 'ws') {
+  const sorted = input.words.map((w) => w.display).sort((a, b) => a.localeCompare(b, lang));
+  let intro = t('wsIntro') + (input.level !== 'easy' ? t('wsIntroM') : '') + (input.level === 'hard' ? t('wsIntroH') : '') + t('wsEnd');
+  if (res.message) intro += t('wsMsg')(res.message.length);
+  if (res.message && res.extra) notes.push(t('extra')(res.extra));
+  html = `<article class="sheet"><h2>${title}</h2><p>${intro}</p>${wsSvg(res, false)}<ul class="words">${sorted.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>${res.message ? blanks(input.message) : ''}</article>`;
+  html += `<article class="sheet sol"><h2>${t('solution')}: ${title}</h2>${wsSvg(res, true)}${res.message ? `<p><b>${t('secret')}</b> ${esc(input.message)}</p>` : ''}</article>`;
+ } else {
+  const clue = (e) => `<li><b>${e.num}</b>${esc(e.clue || '')} ${t('lenOf')(e.len)}</li>`;
+  const missing = res.across.concat(res.down).filter((e) => !e.clue).map((e) => e.display);
+  if (missing.length) notes.push(t('noClue')(missing));
+  if (res.unplaced.length) notes.push(t('unplaced')(res.unplaced));
+  html = `<article class="sheet"><h2>${title}</h2><p>${t('cwIntro')}</p>${cwSvg(res, false)}<div class="clues"><div><h3>${t('across')}</h3><ol>${res.across.map(clue).join('')}</ol></div><div><h3>${t('down')}</h3><ol>${res.down.map(clue).join('')}</ol></div></div></article>`;
+  html += `<article class="sheet sol"><h2>${t('solution')}: ${title}</h2>${cwSvg(res, true)}</article>`;
+ }
+ $('note').innerHTML = notes.map(esc).join('<br>');
+ $('sheets').innerHTML = html;
+ $('out').hidden = false;
+}
+
+// ------------------------------------------------------------ making
+
+function make(scroll) {
+ const words = P.parseWords($('words').value, { clues: kind === 'cw' });
+ if (words.length < 2) { $('note').textContent = t('noWords'); $('out').hidden = true; last = null; return; }
+ const input = { title: $('title').value.trim(), words, message: kind === 'ws' ? $('message').value : '', level: document.querySelector('[name=level]:checked').value, size: Number($('size').value) || 0 };
+ $('note').textContent = t('working');
+ document.querySelectorAll('.go,#again').forEach((b) => { b.disabled = true; });
+ setTimeout(() => {
+  const res = kind === 'ws'
+   ? P.wordSearch(words, { level: input.level, message: input.message, size: input.size })
+   : P.crossword(words, { size: input.size || 17 });
+  document.querySelectorAll('.go,#again').forEach((b) => { b.disabled = false; });
+  if (res.error) {
+   $('note').textContent = res.error === 'too-long' ? t('tooLong')(res.word) : res.error === 'no-words' ? t('noWords') : t('noFit');
+   $('out').hidden = true; last = null; return;
+  }
+  last = { kind, input, result: res };
+  show(last);
+  if (scroll) $('out').scrollIntoView({ behavior: 'smooth', block: 'start' });
+ }, 30);
+}
+
+$('form').addEventListener('submit', (e) => { e.preventDefault(); saveForm(); make(true); });
+$('form').addEventListener('input', () => { saveForm(); count(); });
+$('again').addEventListener('click', () => make(false));
+$('example').addEventListener('click', () => {
+ const ex = kind === 'ws' ? t('exWs') : t('exCw');
+ $('title').value = ex.title; $('words').value = ex.words; $('message').value = ex.message || '';
+ saveForm(); count(); make(true);
+});
+$('clear').addEventListener('click', () => {
+ $('title').value = ''; $('words').value = ''; $('message').value = '';
+ saveForm(); count(); last = null; $('out').hidden = true; $('note').textContent = ''; $('words').focus();
+});
+$('showsol').addEventListener('click', () => {
+ const hide = !document.body.classList.toggle('solhide');
+ $('showsol').setAttribute('aria-pressed', String(hide));
+ render();
+});
+function printIt(withSol) {
+ const was = document.body.classList.contains('solhide');
+ document.body.classList.toggle('solhide', !withSol);
+ window.print();
+ document.body.classList.toggle('solhide', was);
+}
+$('print').addEventListener('click', () => printIt(false));
+$('printsol').addEventListener('click', () => printIt(true));
+document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => { lang = b.dataset.lang; store.set('lang', lang); render(); }));
+document.querySelectorAll('[data-kind]').forEach((b) => b.addEventListener('click', () => {
+ if (kind === b.dataset.kind) return;
+ saveForm(); kind = b.dataset.kind; store.set('kind', kind); last = null; $('out').hidden = true; $('note').textContent = '';
+ loadForm(); render();
+}));
+
+loadForm();
+render();
+</script>
+</body>
+</html>
